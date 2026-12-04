@@ -1,1 +1,5 @@
-app-version: 0.0.0-test
+# pins the app version (BuildProperties) to a fixed value, so that snapshots don't change on every release
+spring:
+  info:
+    build:
+      location: classpath:test-build-info.properties

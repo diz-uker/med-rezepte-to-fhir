@@ -29,18 +29,6 @@
         {
           "type": "generic",
           "path": "build.gradle"
-        },
-        {
-          "type": "generic",
-          "path": "lib/build.gradle"
-        },
-        {
-          "type": "generic",
-          "path": "src/main/resources/application.yaml"
-        },
-        {
-          "type": "generic",
-          "path": "lib/src/main/resources/application-mappings.yaml"
         }
       ]
     }

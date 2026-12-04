@@ -75,6 +75,15 @@ tasks.named('test') {
     useJUnitPlatform()
 }
 
+// writes META-INF/build-info.properties (exposed as the BuildProperties bean) so that
+// project.version above is the single source of truth for the app version at runtime.
+springBoot {
+    buildInfo {
+        // a changing timestamp would make every build non-reproducible and bust the Gradle cache
+        excludes = ['time']
+    }
+}
+
 spotless {
     java {
         target('**/*.java')
