@@ -35,6 +35,7 @@ jobs:
       actions: read
       security-events: write
       attestations: write
+      artifact-metadata: write
     with:
       enable-build-test-layer: true
       enable-upload-test-image: true
