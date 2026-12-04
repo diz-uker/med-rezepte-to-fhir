@@ -12,7 +12,7 @@ plugins {
 }
 
 group = 'io.github.diz-uker'
-version = '0.1.26' // x-release-please-version
+version = '0.1.27' // x-release-please-version
 description = 'Med Rezepte to FHIR'
 
 java {
