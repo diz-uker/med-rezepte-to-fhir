@@ -10,7 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.stream.binder.test.TestChannelBinderConfiguration;
 import org.springframework.context.annotation.Import;
 
-@SpringBootTest(properties = "fhir.meta.source=test-data-source:${app-version}")
+@SpringBootTest(properties = "fhir.meta.source=test-data-source:0.0.0-test")
 @Import(TestChannelBinderConfiguration.class)
 class MedRezeptToFhirBundleMapperMetaSourceTest {
   @Autowired private MedRezeptToFhirBundleMapper sut;

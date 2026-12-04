@@ -7,16 +7,17 @@ import org.hl7.fhir.r4.model.Device;
 import org.hl7.fhir.r4.model.Device.DeviceNameType;
 import org.hl7.fhir.r4.model.Device.FHIRDeviceStatus;
 import org.hl7.fhir.r4.model.Identifier;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.stereotype.Service;
 
 @Service
 public class DeviceMapper {
-  private final ConfigProperties config;
   private final MedRezepteToFhirProperties fhirProperties;
+  private final String appVersion;
 
-  public DeviceMapper(MedRezepteToFhirProperties fhirProperties, ConfigProperties config) {
+  public DeviceMapper(MedRezepteToFhirProperties fhirProperties, BuildProperties buildProperties) {
     this.fhirProperties = fhirProperties;
-    this.config = config;
+    this.appVersion = buildProperties.getVersion();
   }
 
   public Device map() {
@@ -24,7 +25,7 @@ public class DeviceMapper {
     var identifier =
         new Identifier()
             .setSystem(fhirProperties.systems().identifiers().deviceId())
-            .setValue("med-rezepte-to-fhir-v" + config.appVersion());
+            .setValue("med-rezepte-to-fhir-v" + appVersion);
     device.addIdentifier(identifier);
     device.setId(IdUtils.fromIdentifier(identifier));
     device.setStatus(FHIRDeviceStatus.ACTIVE);
@@ -38,7 +39,7 @@ public class DeviceMapper {
                 .setCode("706689003")
                 .setDisplay("Application program software (physical object)")));
 
-    device.addVersion().setValue(config.appVersion());
+    device.addVersion().setValue(appVersion);
     device
         .addContact()
         .setSystem(ContactPointSystem.URL)
