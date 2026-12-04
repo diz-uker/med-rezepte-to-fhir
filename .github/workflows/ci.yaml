@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   build:
-    uses: miracum/.github/.github/workflows/standard-build.yaml@6dd82c72c638213b8b8dac2e93fc71e06a7bf349 # v1.22.3
+    uses: miracum/.github/.github/workflows/standard-build.yaml@b1cdbae2ba7b6c3603b4f4f700a31053a84fb058 # v1.33.0
     permissions:
       contents: write
       id-token: write
@@ -38,6 +38,12 @@ jobs:
     with:
       enable-build-test-layer: true
       enable-upload-test-image: true
+      # persists the Dockerfile's Gradle cache mount across builds, so dependencies aren't all
+      # downloaded from Maven Central again on every build (which gets rate-limited with HTTP 429)
+      enable-buildkit-cache-mount-caching: true
+      buildkit-cache-mount-key-files: |
+        *.gradle
+        gradle.properties
     secrets:
       github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -146,7 +152,7 @@ jobs:
           path: kind-cluster-dump.txt
 
   lint:
-    uses: miracum/.github/.github/workflows/standard-lint.yaml@6dd82c72c638213b8b8dac2e93fc71e06a7bf349 # v1.22.3
+    uses: miracum/.github/.github/workflows/standard-lint.yaml@b1cdbae2ba7b6c3603b4f4f700a31053a84fb058 # v1.33.0
     permissions:
       contents: read
       pull-requests: write
