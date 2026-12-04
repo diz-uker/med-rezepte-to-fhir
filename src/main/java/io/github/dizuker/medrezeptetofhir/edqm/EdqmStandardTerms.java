@@ -2990,6 +2990,13 @@ public final class EdqmStandardTerms {
       }
 
       /**
+       * @return the CodeSystem URL {@code http://standardterms.edqm.eu}
+       */
+      public @NonNull String system(@NonNull EdqmStandardterms this) {
+        return "http://standardterms.edqm.eu";
+      }
+
+      /**
        * @return a new {@link Coding} for this concept, with system {@code
        *     http://standardterms.edqm.eu}
        */
@@ -3009,6 +3016,16 @@ public final class EdqmStandardTerms {
           }
         }
         return Optional.empty();
+      }
+
+      /**
+       * @param code the FHIR code to look up
+       * @return the constant whose {@code code} matches
+       * @throws IllegalArgumentException if no constant has that code
+       */
+      public static @NonNull EdqmStandardterms fromValueOrThrow(@NonNull String code) {
+        return fromValue(code)
+            .orElseThrow(() -> new IllegalArgumentException("Unknown code: " + code));
       }
     }
   }

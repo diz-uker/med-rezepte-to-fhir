@@ -1,6 +1,5 @@
 package io.github.dizuker.medrezeptetofhir;
 
-import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import de.medizininformatikinitiative.kerndatensatz.medikation.Medikation;
 import io.github.dizuker.medrezeptetofhir.models.MedRezept;
 import io.github.dizuker.tofhir.IdUtils;
@@ -23,6 +22,7 @@ import org.springframework.stereotype.Service;
 public class MedRezeptToMedicationRequestMapper {
   private static final Logger LOG =
       LoggerFactory.getLogger(MedRezeptToMedicationRequestMapper.class);
+  private static final ZoneId REZEPT_DATUM_ZONE = ZoneId.of("Europe/Berlin");
 
   private final MedRezepteToFhirProperties fhirProperties;
 
@@ -31,14 +31,13 @@ public class MedRezeptToMedicationRequestMapper {
   }
 
   public MedicationRequest map(MedRezept rezept, Reference medicationReference) {
-
+    var identifiers = fhirProperties.systems().identifiers();
     var request = new MedicationRequest();
 
-    var identifierValue = String.format("%s-%s", rezept.rezeptId(), rezept.rezeptPos());
     var identifier =
         new Identifier()
-            .setSystem(fhirProperties.systems().identifiers().rezeptMedicationRequestId())
-            .setValue(identifierValue);
+            .setSystem(identifiers.rezeptMedicationRequestId())
+            .setValue(rezept.rezeptId() + "-" + rezept.rezeptPos());
     request.addIdentifier(identifier);
     request.setId(IdUtils.fromIdentifier(identifier));
     request.getMeta().addProfile(Medikation.Profiles.miiPrMedikationMedicationRequest());
@@ -46,7 +45,6 @@ public class MedRezeptToMedicationRequestMapper {
     request.setStatus(MedicationRequestStatus.UNKNOWN);
     request.setIntent(MedicationRequestIntent.ORDER);
     request.setReported(new BooleanType(false));
-
     request
         .addCategory()
         .addCoding()
@@ -62,18 +60,18 @@ public class MedRezeptToMedicationRequestMapper {
         .setDisplay("Medical record number");
     var patientIdentifier =
         new Identifier()
-            .setSystem(fhirProperties.systems().identifiers().patientId())
+            .setSystem(identifiers.patientId())
             .setValue(rezept.patientId())
             .setType(patientIdType);
     var patientId = IdUtils.fromIdentifier(patientIdentifier, ResourceType.Patient);
     var patientReference = new Reference(patientId).setIdentifier(patientIdentifier);
     request.setSubject(patientReference);
 
-    if (rezept.rezeptDatum() != null) {
-      var rezeptDatum = rezept.rezeptDatum().atZone(ZoneId.of("Europe/Berlin")).toLocalDate();
-      var authored = new DateTimeType(rezeptDatum.toString());
-      authored.setPrecision(TemporalPrecisionEnum.DAY);
-      request.setAuthoredOnElement(authored);
+    var rezeptDatum = rezept.rezeptDatum();
+    if (rezeptDatum != null) {
+      // a date-only value already has day precision
+      var authoredOn = rezeptDatum.atZone(REZEPT_DATUM_ZONE).toLocalDate();
+      request.setAuthoredOnElement(new DateTimeType(authoredOn.toString()));
     } else {
       LOG.warn("Rezept Datum is unset");
     }
@@ -82,7 +80,7 @@ public class MedRezeptToMedicationRequestMapper {
       request.addDosageInstruction().setText(rezept.signatur());
     }
 
-    if (StringUtils.isAllBlank(rezept.fallId())) {
+    if (StringUtils.isBlank(rezept.fallId())) {
       LOG.warn("Fall ID is unset, not setting encounter reference.");
     } else {
       var encounterIdType = new CodeableConcept();
@@ -93,7 +91,7 @@ public class MedRezeptToMedicationRequestMapper {
           .setDisplay("Visit number");
       var encounterIdentifier =
           new Identifier()
-              .setSystem(fhirProperties.systems().identifiers().encounterId())
+              .setSystem(identifiers.encounterId())
               .setValue(rezept.fallId())
               .setType(encounterIdType);
       var encounterId = IdUtils.fromIdentifier(encounterIdentifier, ResourceType.Encounter);
@@ -102,7 +100,6 @@ public class MedRezeptToMedicationRequestMapper {
     }
 
     request.setMedication(medicationReference);
-
     return request;
   }
 }

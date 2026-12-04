@@ -4,7 +4,10 @@ import io.github.dizuker.igcodegen.IgPackageModel;
 import io.github.dizuker.igcodegen.IgPackageScanner;
 import io.github.dizuker.igcodegen.JavaConstantsGenerator;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -15,26 +18,59 @@ import tools.jackson.databind.ObjectMapper;
  * task; review the diff and commit.
  */
 public final class GenerateConstants {
+  private static final ObjectMapper MAPPER = new ObjectMapper();
+
   private GenerateConstants() {}
 
   public static void main(String[] args) throws IOException {
     Path resourcesDir = Path.of(args[0]);
     Path outputDir = Path.of(args[1]);
 
-    IgPackageScanner scanner = new IgPackageScanner(new ObjectMapper());
+    IgPackageScanner scanner = new IgPackageScanner(MAPPER);
 
-    IgPackageModel edqmModel =
-        scanner.scan(resourcesDir.resolve("edqm"), "edqm-standardterms", "1.0.1");
-    Path edqmGenerated =
-        JavaConstantsGenerator.writeTo(
-            edqmModel, "io.github.dizuker.medrezeptetofhir.edqm", "EdqmStandardTerms", outputDir);
-    System.out.println("Generated " + edqmGenerated);
+    generate(
+        scanner,
+        resourcesDir.resolve("edqm"),
+        "io.github.dizuker.medrezeptetofhir.edqm",
+        "EdqmStandardTerms",
+        outputDir);
+    generate(
+        scanner,
+        resourcesDir.resolve("kbv"),
+        "io.github.dizuker.medrezeptetofhir.kbv",
+        "KbvDarreichungsform",
+        outputDir);
+  }
 
-    IgPackageModel kbvModel =
-        scanner.scan(resourcesDir.resolve("kbv"), "KBV-CS-SFHIR-BMP-DARREICHUNGSFORM", "1.03");
-    Path kbvGenerated =
-        JavaConstantsGenerator.writeTo(
-            kbvModel, "io.github.dizuker.medrezeptetofhir.kbv", "KbvDarreichungsform", outputDir);
-    System.out.println("Generated " + kbvGenerated);
+  /**
+   * Generates the constants class for the single CodeSystem JSON file in {@code codeSystemDir},
+   * labelled with that CodeSystem's own {@code id} and {@code version}.
+   */
+  private static void generate(
+      IgPackageScanner scanner,
+      Path codeSystemDir,
+      String packageName,
+      String className,
+      Path outputDir)
+      throws IOException {
+    JsonNode codeSystem = MAPPER.readTree(singleJsonFile(codeSystemDir).toFile());
+    IgPackageModel model =
+        scanner.scan(
+            codeSystemDir,
+            codeSystem.required("id").asString(),
+            codeSystem.required("version").asString());
+    Path generated = JavaConstantsGenerator.writeTo(model, packageName, className, outputDir);
+    System.out.println("Generated " + generated);
+  }
+
+  private static Path singleJsonFile(Path dir) throws IOException {
+    try (var files = Files.list(dir)) {
+      List<Path> jsonFiles = files.filter(f -> f.toString().endsWith(".json")).toList();
+      if (jsonFiles.size() != 1) {
+        throw new IllegalStateException(
+            "Expected exactly one CodeSystem JSON file in " + dir + ", found " + jsonFiles);
+      }
+      return jsonFiles.getFirst();
+    }
   }
 }

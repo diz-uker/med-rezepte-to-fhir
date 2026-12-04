@@ -27,6 +27,21 @@ processors:
         # extra consumer threads would just sit idle.
         - name: KAFKA_CONSUMER_CONCURRENCY
           value: "1"
+      ports:
+        - name: http
+          containerPort: 8080
+      livenessProbe:
+        httpGet:
+          path: /actuator/health/liveness
+          port: http
+        initialDelaySeconds: 20
+        periodSeconds: 10
+      readinessProbe:
+        httpGet:
+          path: /actuator/health/readiness
+          port: http
+        initialDelaySeconds: 20
+        periodSeconds: 10
       resources:
         requests:
           cpu: "250m"

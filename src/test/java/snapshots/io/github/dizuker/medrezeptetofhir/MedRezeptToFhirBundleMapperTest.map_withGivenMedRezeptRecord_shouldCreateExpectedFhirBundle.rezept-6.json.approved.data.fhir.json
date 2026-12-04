@@ -26,7 +26,7 @@
       "reportedBoolean": false,
       "medicationReference": {
         "reference": "Medication/1ffe93f7fc938fc833bac0dd13663b6f443e0869bb8042c93c8aca4620c6bf40",
-        "display": "Phenhydan® 100 mg 200 Tbl. N3"
+        "display": "PHENHYDAN Tabletten N3 200St PZN02519835"
       },
       "subject": {
         "reference": "Patient/f2739728ee9e311234a8a561cf5bd434b6593e8a0fbe1885763c799dbff7c55c",

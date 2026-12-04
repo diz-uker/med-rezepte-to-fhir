@@ -1,10 +1,8 @@
 package io.github.dizuker.medrezeptetofhir;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import io.github.dizuker.medrezeptetofhir.models.MedRezept;
-import java.io.IOException;
-import org.assertj.core.api.Assertions;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.hl7.fhir.r4.model.Bundle.BundleEntryComponent;
 import org.hl7.fhir.r4.model.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,16 +16,12 @@ class MedRezeptToFhirBundleMapperMetaSourceTest {
   @Autowired private MedRezeptToFhirBundleMapper sut;
 
   @Test
-  void map_withMetaSourceSet_shouldSetMetaSourceOnDataResources() throws IOException {
-    final var recordStream = this.getClass().getClassLoader().getResource("fixtures/rezept-6.json");
-    var mapper = new ObjectMapper();
-    mapper.registerModule(new JavaTimeModule());
-    final var rezept = mapper.readValue(recordStream.openStream(), MedRezept.class);
+  void map_withMetaSourceSet_shouldSetMetaSourceOnDataResources() {
+    var mapped = sut.map(Fixtures.load("rezept-6.json")).orElseThrow();
 
-    var mapped = sut.map(rezept).orElseThrow();
-
-    var resources = mapped.dataBundle().getEntry().stream().map(e -> e.getResource()).toList();
-    Assertions.assertThat(resources)
+    var resources =
+        mapped.dataBundle().getEntry().stream().map(BundleEntryComponent::getResource).toList();
+    assertThat(resources)
         .isNotEmpty()
         .extracting((Resource r) -> r.getMeta().getSource())
         .containsOnly("test-data-source:0.0.0-test");

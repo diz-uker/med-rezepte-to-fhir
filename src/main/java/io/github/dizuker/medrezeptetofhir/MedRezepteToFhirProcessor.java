@@ -1,6 +1,7 @@
 package io.github.dizuker.medrezeptetofhir;
 
 import io.github.dizuker.medrezeptetofhir.models.MedRezept;
+import io.github.dizuker.tofhir.TransactionBuilder.DataAndProvenanceBundles;
 import java.util.function.Function;
 import org.hl7.fhir.r4.model.Bundle;
 import org.slf4j.Logger;
@@ -16,58 +17,64 @@ import org.springframework.stereotype.Service;
 @Service
 public class MedRezepteToFhirProcessor {
   private static final Logger LOG = LoggerFactory.getLogger(MedRezepteToFhirProcessor.class);
+  private static final String PROVENANCE_BINDING = "provenance-out-0";
+
   private final MedRezeptToFhirBundleMapper mapper;
   private final StreamBridge streamBridge;
 
   public MedRezepteToFhirProcessor(MedRezeptToFhirBundleMapper mapper, StreamBridge streamBridge) {
-    super();
     this.mapper = mapper;
     this.streamBridge = streamBridge;
   }
 
+  // The input is Message<?> instead of Message<MedRezept> so that a record with a null value
+  // (a tombstone, whose payload is a KafkaNull) can be skipped instead of failing with a
+  // ClassCastException. Records are already deserialized to MedRezept by the native decoder.
   @Bean
-  Function<Message<MedRezept>, Message<Bundle>> sink() {
+  Function<Message<?>, Message<Bundle>> sink() {
     return message -> {
-      if (message == null) {
-        LOG.warn("message is null. Ignoring.");
+      if (!(message.getPayload() instanceof MedRezept rezept)) {
+        LOG.warn(
+            "Ignoring message without a Rezept payload: {}",
+            message.getPayload().getClass().getName());
         return null;
       }
-
-      var rezept = message.getPayload();
 
       try (var _ = MDC.putCloseable("rezeptId", rezept.rezeptId());
           var _ = MDC.putCloseable("rezeptPos", rezept.rezeptPos()); ) {
         LOG.debug("Processing rezept");
         var mapped = mapper.map(rezept);
-        if (mapped.isPresent()) {
-          var bundle = mapped.get().dataBundle();
-          var messageKey = bundle.getId();
-
-          var provenance = mapped.get().provenanceBundle();
-          var provenanceMessageKey = "provenance-" + messageKey;
-
-          var provenanceSent =
-              streamBridge.send(
-                  "provenance-out-0",
-                  MessageBuilder.withPayload(provenance)
-                      .setHeader(KafkaHeaders.KEY, provenanceMessageKey)
-                      .build());
-          if (!provenanceSent) {
-            LOG.error(
-                "Failed to send provenance bundle to provenance-out-0 for messageKey={} provenanceMessageKey={}",
-                messageKey,
-                provenanceMessageKey);
-            throw new IllegalStateException("Failed to send provenance bundle");
-          }
-
-          var messageBuilder =
-              MessageBuilder.withPayload(bundle).setHeader(KafkaHeaders.KEY, messageKey);
-
-          return messageBuilder.build();
-        } else {
+        if (mapped.isEmpty()) {
           return null;
         }
+
+        var bundles = mapped.get();
+        sendProvenance(bundles);
+
+        var bundle = bundles.dataBundle();
+        return MessageBuilder.withPayload(bundle)
+            .setHeader(KafkaHeaders.KEY, bundle.getId())
+            .build();
       }
     };
+  }
+
+  private void sendProvenance(DataAndProvenanceBundles bundles) {
+    var messageKey = bundles.dataBundle().getId();
+    var provenanceMessageKey = "provenance-" + messageKey;
+    var sent =
+        streamBridge.send(
+            PROVENANCE_BINDING,
+            MessageBuilder.withPayload(bundles.provenanceBundle())
+                .setHeader(KafkaHeaders.KEY, provenanceMessageKey)
+                .build());
+    if (!sent) {
+      LOG.error(
+          "Failed to send provenance bundle to {} for messageKey={} provenanceMessageKey={}",
+          PROVENANCE_BINDING,
+          messageKey,
+          provenanceMessageKey);
+      throw new IllegalStateException("Failed to send provenance bundle");
+    }
   }
 }

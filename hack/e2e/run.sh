@@ -115,10 +115,9 @@ helm upgrade --install "${RELEASE_NAME}" oci://ghcr.io/miracum/charts/stream-pro
 
 log "waiting for the app to finish starting up and its consumer group to be assigned partitions"
 POD_SELECTOR="app.kubernetes.io/name=${PROCESSOR_NAME}"
-# The app exposes no HTTP/actuator endpoint (no readiness probe is configured),
-# so k8s marks the pod "Ready" as soon as the process starts. We instead poll
-# the app's own logs for the markers that show it has (a) finished starting
-# and (b) actually been assigned partitions - otherwise a consumer group
+# helm --wait above already waited for the actuator readiness probe, but a
+# ready app hasn't necessarily been assigned partitions yet. So we also poll
+# the app's own logs for the partition assignment - otherwise a consumer group
 # that hasn't rebalanced yet would miss messages produced before it joins
 # (the binder uses the Kafka default auto.offset.reset=latest).
 for _ in $(seq 1 60); do
@@ -137,7 +136,7 @@ if ! grep -q "partitions assigned: \[${INPUT_TOPIC}" <<<"${logs}"; then
 fi
 
 log "starting Kafka client pod used to seed fixtures and read back results"
-kubectl run kafka-client -n "${NAMESPACE}" --image=docker.io/apache/kafka:4.3.0 --restart=Never --command -- sleep 3600
+kubectl run kafka-client -n "${NAMESPACE}" --image=docker.io/apache/kafka:4.3.1@sha256:77e3df9054047a88b520d0cc46e16696d3b22022e1d580aeccd2632df6532837 --restart=Never --command -- sleep 3600
 kubectl wait --for=condition=Ready pod/kafka-client -n "${NAMESPACE}" --timeout=60s
 
 FIXTURES_FILE="${WORK_DIR}/fixtures.ndjson"
