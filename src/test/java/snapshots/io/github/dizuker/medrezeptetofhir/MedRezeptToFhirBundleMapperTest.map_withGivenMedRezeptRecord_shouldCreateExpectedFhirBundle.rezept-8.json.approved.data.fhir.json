@@ -26,7 +26,7 @@
       "reportedBoolean": false,
       "medicationReference": {
         "reference": "Medication/edf6d101986bec12a9e37bef6ca2f963e13d07d9b3cab07fe65853745a8f8da6",
-        "display": "NovoRapid® 100 Einheiten/ml, 10ml 5 Durchstechfl. N3"
+        "display": "NOVORAPID 100E/ML DFL N3 5X1X10ml PZN00558647"
       },
       "subject": {
         "reference": "Patient/f0bc81ec5e4159a649ec1c0648d0a17dfcf8d3e01511c2de3b20c2521df67770",

@@ -115,10 +115,9 @@ helm upgrade --install "${RELEASE_NAME}" oci://ghcr.io/miracum/charts/stream-pro
 
 log "waiting for the app to finish starting up and its consumer group to be assigned partitions"
 POD_SELECTOR="app.kubernetes.io/name=${PROCESSOR_NAME}"
-# The app exposes no HTTP/actuator endpoint (no readiness probe is configured),
-# so k8s marks the pod "Ready" as soon as the process starts. We instead poll
-# the app's own logs for the markers that show it has (a) finished starting
-# and (b) actually been assigned partitions - otherwise a consumer group
+# helm --wait above already waited for the actuator readiness probe, but a
+# ready app hasn't necessarily been assigned partitions yet. So we also poll
+# the app's own logs for the partition assignment - otherwise a consumer group
 # that hasn't rebalanced yet would miss messages produced before it joins
 # (the binder uses the Kafka default auto.offset.reset=latest).
 for _ in $(seq 1 60); do

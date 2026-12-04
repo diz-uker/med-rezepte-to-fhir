@@ -47,16 +47,25 @@ public class MedRezeptToMedicationMapper {
     }
 
     var medication = new Medication();
+    // PZN- and text-based identifiers use separate systems so that a Verschreibung text which
+    // happens to slugify to a PZN can't collide with the Medication of that PZN.
+    var identifiers = fhirProperties.systems().identifiers();
     var medicationIdentifier =
-        new Identifier()
-            .setSystem(fhirProperties.systems().identifiers().rezeptMedicationId())
-            .setValue(hasPzn ? rezept.pzn() : verschreibungSlug);
+        hasPzn
+            ? new Identifier().setSystem(identifiers.rezeptMedicationId()).setValue(rezept.pzn())
+            : new Identifier()
+                .setSystem(identifiers.rezeptMedicationTextId())
+                .setValue(verschreibungSlug);
 
     medication.addIdentifier(medicationIdentifier);
     medication.setId(IdUtils.fromIdentifier(medicationIdentifier));
     medication.getMeta().addProfile(Medikation.Profiles.miiPrMedikationMedication());
     var code = new CodeableConcept();
-    if (hasUsableVerschreibung) {
+    // The Verschreibung text is specific to a single prescription. It is only used as the text of
+    // Medications identified by it, not of those identified by their PZN, which are shared by all
+    // prescriptions of that PZN. The prescription's own text is kept as the display of the
+    // MedicationRequest's medication reference instead.
+    if (!hasPzn) {
       code.setText(rezept.verschreibung());
     }
 

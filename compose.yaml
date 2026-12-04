@@ -45,9 +45,6 @@ services:
             kafka:
               properties:
                 bootstrap.servers: "kafka:9092"
-              connect:
-                - name: "kafka-connect"
-                  url: "http://kafka-connect:8083"
     ports:
       - "127.0.0.1:8084:8080"
     depends_on:

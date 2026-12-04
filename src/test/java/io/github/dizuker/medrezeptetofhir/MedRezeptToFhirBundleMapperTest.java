@@ -1,8 +1,6 @@
 package io.github.dizuker.medrezeptetofhir;
 
 import ca.uhn.fhir.context.FhirContext;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.github.dizuker.medrezeptetofhir.models.MedRezept;
 import java.io.IOException;
 import org.approvaltests.Approvals;
@@ -16,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.stream.binder.test.TestChannelBinderConfiguration;
 import org.springframework.context.annotation.Import;
+import org.springframework.kafka.support.JacksonMapperUtils;
 
 @SpringBootTest
 @Import(TestChannelBinderConfiguration.class)
@@ -48,8 +47,8 @@ class MedRezeptToFhirBundleMapperTest {
   void map_withGivenMedRezeptRecord_shouldCreateExpectedFhirBundle(String sourceFile)
       throws IOException {
     final var recordStream = this.getClass().getClassLoader().getResource("fixtures/" + sourceFile);
-    var mapper = new ObjectMapper();
-    mapper.registerModule(new JavaTimeModule());
+    // same mapper the JacksonJsonDeserializer uses in production
+    var mapper = JacksonMapperUtils.enhancedJsonMapper();
     final var rezept = mapper.readValue(recordStream.openStream(), MedRezept.class);
 
     var mapped = sut.map(rezept).orElseThrow();
@@ -67,8 +66,8 @@ class MedRezeptToFhirBundleMapperTest {
         fhirParser.encodeResourceToString(mapped.provenanceBundle()),
         Approvals.NAMES
             .withParameters(sourceFile)
-            .withScrubber(PROFILE_VERSION_SCRUBBER)
-            .withScrubber(FHIR_DATE_TIME_SCRUBBER)
+            // a second withScrubber call would replace the first one instead of adding to it
+            .withScrubber(Scrubbers.scrubAll(FHIR_DATE_TIME_SCRUBBER, PROFILE_VERSION_SCRUBBER))
             .forFile()
             .withExtension(".provenance.fhir.json"));
   }
@@ -80,8 +79,8 @@ class MedRezeptToFhirBundleMapperTest {
   })
   void map_withIncompleteRecord_shouldSkipMapping(String sourceFile) throws IOException {
     final var recordStream = this.getClass().getClassLoader().getResource("fixtures/" + sourceFile);
-    var mapper = new ObjectMapper();
-    mapper.registerModule(new JavaTimeModule());
+    // same mapper the JacksonJsonDeserializer uses in production
+    var mapper = JacksonMapperUtils.enhancedJsonMapper();
     final var rezept = mapper.readValue(recordStream.openStream(), MedRezept.class);
 
     var mapped = sut.map(rezept);

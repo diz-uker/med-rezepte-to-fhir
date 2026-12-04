@@ -18,6 +18,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @Getter
 @Accessors(fluent = true)
 @ConfigurationProperties(prefix = "fhir")
+@SuppressWarnings("NullAway.Init") // fields are set by Spring's property binder
 public class MedRezepteToFhirProperties extends FhirProperties {
   private Systems systems = new Systems();
   private Codings codings = new Codings();
@@ -47,6 +48,7 @@ public class MedRezepteToFhirProperties extends FhirProperties {
   /** Values set on the {@code meta} element of each created resource. */
   @Getter
   @Accessors(fluent = true)
+  @SuppressWarnings("NullAway.Init") // fields are set by Spring's property binder
   public static class Meta {
     private String source;
 
@@ -59,6 +61,7 @@ public class MedRezepteToFhirProperties extends FhirProperties {
   /** Application-specific FHIR systems, extending the to-fhir starter's defaults. */
   @Getter
   @Accessors(fluent = true)
+  @SuppressWarnings("NullAway.Init") // fields are set by Spring's property binder
   public static class Systems extends FhirProperties.Systems {
     private Identifiers identifiers = new Identifiers();
     private String medicationrequestCategory;
@@ -89,11 +92,13 @@ public class MedRezepteToFhirProperties extends FhirProperties {
   /** Application-specific identifier systems. */
   @Getter
   @Accessors(fluent = true)
+  @SuppressWarnings("NullAway.Init") // fields are set by Spring's property binder
   public static class Identifiers {
     private String patientId;
     private String encounterId;
     private String rezeptMedicationRequestId;
     private String rezeptMedicationId;
+    private String rezeptMedicationTextId;
     private String deviceId;
     private String sourceSystem;
 
@@ -115,6 +120,11 @@ public class MedRezepteToFhirProperties extends FhirProperties {
     /** Used by Spring Boot for property binding. */
     public void setRezeptMedicationId(String rezeptMedicationId) {
       this.rezeptMedicationId = rezeptMedicationId;
+    }
+
+    /** Used by Spring Boot for property binding. */
+    public void setRezeptMedicationTextId(String rezeptMedicationTextId) {
+      this.rezeptMedicationTextId = rezeptMedicationTextId;
     }
 
     /** Used by Spring Boot for property binding. */

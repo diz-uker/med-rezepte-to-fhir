@@ -81,8 +81,7 @@
         "coding": [ {
           "system": "http://fhir.de/CodeSystem/ifa/pzn",
           "code": "08806317"
-        } ],
-        "text": "LEVOFLOXACIN HEUMANN 500MG FTA N3 10St PZN08806317"
+        } ]
       },
       "ingredient": [ {
         "itemCodeableConcept": {

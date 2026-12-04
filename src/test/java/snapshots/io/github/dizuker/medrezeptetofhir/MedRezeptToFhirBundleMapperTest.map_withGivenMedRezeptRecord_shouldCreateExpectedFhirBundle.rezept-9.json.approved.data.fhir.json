@@ -26,7 +26,7 @@
       "reportedBoolean": false,
       "medicationReference": {
         "reference": "Medication/bed2492d84b00dfe056d2dfee88fadacf1775d60735c90d34a497e7a52c78747",
-        "display": "CPS Pulver 15 Doppelbtl. zu 2x15g (450g) N2"
+        "display": "CPS Pulver N2 15X2X15g PZN03572694"
       },
       "subject": {
         "reference": "Patient/952cce7713ac3089d76004c5e3f3607229314fb99a35c41a5ea553a894c9d1b7",

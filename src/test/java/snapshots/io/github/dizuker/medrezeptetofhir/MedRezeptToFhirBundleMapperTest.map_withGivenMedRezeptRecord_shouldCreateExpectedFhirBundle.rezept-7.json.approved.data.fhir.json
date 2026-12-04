@@ -26,7 +26,7 @@
       "reportedBoolean": false,
       "medicationReference": {
         "reference": "Medication/08e46eaae865b214704935aae351ccecdbd1a40d041949bf9d452e77f65962e1",
-        "display": "Daivonex® 50µg/g 30g Creme N1"
+        "display": "DAIVONEX 50 µg/g Creme N1 30g PZN06636259"
       },
       "subject": {
         "reference": "Patient/613da17dafd7596efc58e76e4152c03c3b4deb317662b69ba836dda0e069cd05",

@@ -20,7 +20,6 @@ public class MedRezepteToFhirProcessor {
   private final StreamBridge streamBridge;
 
   public MedRezepteToFhirProcessor(MedRezeptToFhirBundleMapper mapper, StreamBridge streamBridge) {
-    super();
     this.mapper = mapper;
     this.streamBridge = streamBridge;
   }
@@ -28,11 +27,6 @@ public class MedRezepteToFhirProcessor {
   @Bean
   Function<Message<MedRezept>, Message<Bundle>> sink() {
     return message -> {
-      if (message == null) {
-        LOG.warn("message is null. Ignoring.");
-        return null;
-      }
-
       var rezept = message.getPayload();
 
       try (var _ = MDC.putCloseable("rezeptId", rezept.rezeptId());

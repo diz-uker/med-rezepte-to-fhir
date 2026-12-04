@@ -56,7 +56,11 @@ public class MedRezeptToFhirBundleMapper {
 
     var medication = mappedMedication.get();
     var medicationReference =
-        ReferenceUtils.createReferenceTo(medication).setDisplay(medication.getCode().getText());
+        ReferenceUtils.createReferenceTo(medication)
+            .setDisplay(
+                StringUtils.isNotBlank(rezept.verschreibung())
+                    ? rezept.verschreibung()
+                    : medication.getCode().getText());
 
     var request = medicationRequestMapper.map(rezept, medicationReference);
 

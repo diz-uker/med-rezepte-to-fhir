@@ -8,6 +8,7 @@ fhir:
       encounter-id: "${fhir.systems.identifiers.base-url}/encounter-id"
       rezept-medication-request-id: "${fhir.systems.identifiers.base-url}/rezept-medication-request-id"
       rezept-medication-id: "${fhir.systems.identifiers.base-url}/rezept-medication-id"
+      rezept-medication-text-id: "${fhir.systems.identifiers.base-url}/rezept-medication-text-id"
       device-id: "${fhir.systems.identifiers.base-url}/device-id"
       source-system: "https://diz-uker.github.io/source-system"
     medicationrequest-category: "http://terminology.hl7.org/CodeSystem/medicationrequest-category"
@@ -70,14 +71,17 @@ spring:
             dlqProducerProperties:
               configuration:
                 key.serializer: org.apache.kafka.common.serialization.StringSerializer
-                value.serializer: org.springframework.kafka.support.serializer.JsonSerializer
-                spring.json.value.default.type: io.github.dizuker.medrezeptetofhir.models.MedRezept
+                value.serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
         bindings:
           sink-in-0:
             consumer:
               configuration:
                 key.deserializer: org.apache.kafka.common.serialization.StringDeserializer
-                value.deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+                # wraps the actual JSON deserializer so that a record which can't be deserialized is
+                # logged and skipped by the container instead of failing the consumer's poll(). Such
+                # records never reach the binding, so they are not sent to the DLQ.
+                value.deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+                spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
                 spring.json.value.default.type: io.github.dizuker.medrezeptetofhir.models.MedRezept
                 spring.json.trusted.packages: io.github.dizuker.medrezeptetofhir.models
           sink-out-0:
@@ -87,6 +91,9 @@ spring:
                 value.serializer: org.miracum.kafka.serializers.KafkaFhirSerializer
           provenance-out-0:
             producer:
+              # wait for the broker to acknowledge the provenance record, otherwise StreamBridge#send
+              # returns true as soon as the record is handed to the producer, and failures are lost.
+              sync: true
               configuration:
                 key.serializer: org.apache.kafka.common.serialization.StringSerializer
                 value.serializer: org.miracum.kafka.serializers.KafkaFhirSerializer

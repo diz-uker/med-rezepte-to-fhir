@@ -25,7 +25,7 @@
       } ],
       "reportedBoolean": false,
       "medicationReference": {
-        "reference": "Medication/264e565967eb11fd7d56edf5ea1436ea935e930f271dd8f47d8423101e7008b1",
+        "reference": "Medication/631a1aa85fe4f4c08e83f61a247eb511da42b8a24d765b0d64355a18cf4121b2",
         "display": "LEVOFLOXACIN HEUMANN 500MG FTA N3 10St"
       },
       "subject": {
@@ -66,15 +66,15 @@
       "url": "MedicationRequest/f3c3c03fd3e06096f6fdf396753135372123b4a98b07e87bd2ed60351a6b630c"
     }
   }, {
-    "fullUrl": "https://diz-uker.github.io/med-rezepte-to-fhir/fhir/Medication/264e565967eb11fd7d56edf5ea1436ea935e930f271dd8f47d8423101e7008b1",
+    "fullUrl": "https://diz-uker.github.io/med-rezepte-to-fhir/fhir/Medication/631a1aa85fe4f4c08e83f61a247eb511da42b8a24d765b0d64355a18cf4121b2",
     "resource": {
       "resourceType": "Medication",
-      "id": "264e565967eb11fd7d56edf5ea1436ea935e930f271dd8f47d8423101e7008b1",
+      "id": "631a1aa85fe4f4c08e83f61a247eb511da42b8a24d765b0d64355a18cf4121b2",
       "meta": {
         "profile": [ "https://www.medizininformatik-initiative.de/fhir/core/modul-medikation/StructureDefinition/Medication" ]
       },
       "identifier": [ {
-        "system": "https://diz-uker.github.io/med-rezepte-to-fhir/identifiers/rezept-medication-id",
+        "system": "https://diz-uker.github.io/med-rezepte-to-fhir/identifiers/rezept-medication-text-id",
         "value": "levofloxacin-heumann-500mg-fta-n3-10st"
       } ],
       "code": {
@@ -93,7 +93,7 @@
     },
     "request": {
       "method": "PUT",
-      "url": "Medication/264e565967eb11fd7d56edf5ea1436ea935e930f271dd8f47d8423101e7008b1"
+      "url": "Medication/631a1aa85fe4f4c08e83f61a247eb511da42b8a24d765b0d64355a18cf4121b2"
     }
   } ]
 }

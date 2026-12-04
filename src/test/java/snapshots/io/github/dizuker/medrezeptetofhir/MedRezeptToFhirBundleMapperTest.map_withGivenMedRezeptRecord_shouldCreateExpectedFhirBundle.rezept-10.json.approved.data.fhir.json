@@ -26,7 +26,7 @@
       "reportedBoolean": false,
       "medicationReference": {
         "reference": "Medication/bcc356dba5ce3dbb14cc1684b68c1e0e5deff162a88b1d6843d97e249d3b83e8",
-        "display": "Moxifloxacin AbZ 400 mg 14 Filmtbl. N1"
+        "display": "MOXIFLOXACIN AbZ 400 mg Filmtabletten"
       },
       "subject": {
         "reference": "Patient/a20efab8ba8d307ae9cf7dac88cd43e85d6cb5aaf5ed15ca61130e48248114d2",
