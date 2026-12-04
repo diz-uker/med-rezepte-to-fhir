@@ -4,6 +4,7 @@ import io.github.dizuker.medrezeptetofhir.models.MedRezept;
 import io.github.dizuker.tofhir.ReferenceUtils;
 import io.github.dizuker.tofhir.TransactionBuilder;
 import io.github.dizuker.tofhir.TransactionBuilder.DataAndProvenanceBundles;
+import java.util.List;
 import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.r4.model.Bundle.BundleType;
@@ -66,10 +67,11 @@ public class MedRezeptToFhirBundleMapper {
 
     var device = deviceMapper.map();
 
-    if (StringUtils.isNotBlank(fhirProperties.meta().source())) {
-      request.getMeta().setSource(fhirProperties.meta().source());
-      medication.getMeta().setSource(fhirProperties.meta().source());
-      device.getMeta().setSource(fhirProperties.meta().source());
+    var metaSource = fhirProperties.meta().source();
+    if (StringUtils.isNotBlank(metaSource)) {
+      for (var resource : List.of(request, medication, device)) {
+        resource.getMeta().setSource(metaSource);
+      }
     }
 
     var sourceSystemValue =

@@ -2,6 +2,16 @@
 
 Map SAP-post-processed medication prescription records to FHIR® resources.
 
+## Running locally
+
+Start Kafka (and [AKHQ](http://localhost:8084) to inspect topics) and run the app with the `dev`
+profile, which points it at that Kafka:
+
+```sh
+docker compose up -d
+SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun
+```
+
 ## Snapshot testing
 
 The project makes extensive use of snapshot testing to verify the created FHIR

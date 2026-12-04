@@ -7,10 +7,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
-import java.util.Objects;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.producer.ProducerRecord;
@@ -57,28 +55,23 @@ class MedRezepteToFhirProcessorKafkaIntegrationTest {
   @LocalServerPort private int port;
 
   @Test
-  void sink_withMalformedRecordBeforeValidRecord_shouldSkipMalformedAndMapValid()
-      throws IOException {
-    var validRecord =
-        new String(
-            Objects.requireNonNull(
-                    getClass().getClassLoader().getResourceAsStream("fixtures/rezept-1.json"))
-                .readAllBytes(),
-            StandardCharsets.UTF_8);
-
+  void sink_withMalformedAndTombstoneRecordBeforeValidRecord_shouldSkipThemAndMapValid() {
     var producerFactory =
         new DefaultKafkaProducerFactory<String, String>(
             KafkaTestUtils.producerProps(broker), new StringSerializer(), new StringSerializer());
     try {
       var template = new KafkaTemplate<>(producerFactory);
       template.send(new ProducerRecord<>(INPUT_TOPIC, "malformed", "{ this is not JSON")).join();
-      template.send(new ProducerRecord<>(INPUT_TOPIC, "valid", validRecord)).join();
+      template.send(new ProducerRecord<String, String>(INPUT_TOPIC, "tombstone", null)).join();
+      template
+          .send(new ProducerRecord<>(INPUT_TOPIC, "valid", Fixtures.read("rezept-1.json")))
+          .join();
     } finally {
       producerFactory.destroy();
     }
 
-    // the malformed record is skipped by the ErrorHandlingDeserializer instead of blocking the
-    // partition, so the valid record after it is still mapped.
+    // the malformed record is skipped by the ErrorHandlingDeserializer and the tombstone by the
+    // processor, instead of either one blocking the partition, so the valid record is still mapped.
     assertThat(consumeAll(OUTPUT_TOPIC, 1)).hasSize(1);
     assertThat(consumeAll(PROVENANCE_TOPIC, 1)).hasSize(1);
   }

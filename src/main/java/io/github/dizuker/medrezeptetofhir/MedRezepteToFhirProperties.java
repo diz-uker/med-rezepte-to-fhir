@@ -5,15 +5,18 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import org.hl7.fhir.r4.model.Coding;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * Extends the to-fhir starter's {@link FhirProperties} with this application's own systems and
  * codings, while still binding from the shared {@code fhir} prefix.
  *
- * <p>Getters use Lombok's fluent (no-"get"-prefix) style to match {@link FhirProperties}'
- * convention; setters stay hand-written with the standard "set" prefix, since Spring's
- * {@code @ConfigurationProperties} binder doesn't recognize fluent (no-prefix) setters.
+ * <p>This class and {@link Systems}/{@link Codings} extend the starter's mutable classes, so they
+ * are JavaBeans: getters use Lombok's fluent (no-"get"-prefix) style to match {@link
+ * FhirProperties}' convention; setters stay hand-written with the standard "set" prefix, since
+ * Spring's {@code @ConfigurationProperties} binder doesn't recognize fluent (no-prefix) setters.
+ * The types that don't extend the starter's are records, bound via their constructor.
  */
 @Getter
 @Accessors(fluent = true)
@@ -23,7 +26,7 @@ public class MedRezepteToFhirProperties extends FhirProperties {
   private Systems systems = new Systems();
   private Codings codings = new Codings();
   private String sourceSystemValueTemplate;
-  private Meta meta = new Meta();
+  private Meta meta = new Meta(null);
 
   /** Used by Spring Boot for property binding. */
   public void setSystems(Systems systems) {
@@ -45,25 +48,19 @@ public class MedRezepteToFhirProperties extends FhirProperties {
     this.meta = meta;
   }
 
-  /** Values set on the {@code meta} element of each created resource. */
-  @Getter
-  @Accessors(fluent = true)
-  @SuppressWarnings("NullAway.Init") // fields are set by Spring's property binder
-  public static class Meta {
-    private String source;
-
-    /** Used by Spring Boot for property binding. */
-    public void setSource(String source) {
-      this.source = source;
-    }
-  }
+  /**
+   * Values set on the {@code meta} element of each created resource.
+   *
+   * @param source the {@code meta.source} to set, or blank to not set any
+   */
+  public record Meta(@Nullable String source) {}
 
   /** Application-specific FHIR systems, extending the to-fhir starter's defaults. */
   @Getter
   @Accessors(fluent = true)
   @SuppressWarnings("NullAway.Init") // fields are set by Spring's property binder
   public static class Systems extends FhirProperties.Systems {
-    private Identifiers identifiers = new Identifiers();
+    private Identifiers identifiers;
     private String medicationrequestCategory;
     private String identifierType;
     private String fullUrlBase;
@@ -90,53 +87,14 @@ public class MedRezepteToFhirProperties extends FhirProperties {
   }
 
   /** Application-specific identifier systems. */
-  @Getter
-  @Accessors(fluent = true)
-  @SuppressWarnings("NullAway.Init") // fields are set by Spring's property binder
-  public static class Identifiers {
-    private String patientId;
-    private String encounterId;
-    private String rezeptMedicationRequestId;
-    private String rezeptMedicationId;
-    private String rezeptMedicationTextId;
-    private String deviceId;
-    private String sourceSystem;
-
-    /** Used by Spring Boot for property binding. */
-    public void setPatientId(String patientId) {
-      this.patientId = patientId;
-    }
-
-    /** Used by Spring Boot for property binding. */
-    public void setEncounterId(String encounterId) {
-      this.encounterId = encounterId;
-    }
-
-    /** Used by Spring Boot for property binding. */
-    public void setRezeptMedicationRequestId(String rezeptMedicationRequestId) {
-      this.rezeptMedicationRequestId = rezeptMedicationRequestId;
-    }
-
-    /** Used by Spring Boot for property binding. */
-    public void setRezeptMedicationId(String rezeptMedicationId) {
-      this.rezeptMedicationId = rezeptMedicationId;
-    }
-
-    /** Used by Spring Boot for property binding. */
-    public void setRezeptMedicationTextId(String rezeptMedicationTextId) {
-      this.rezeptMedicationTextId = rezeptMedicationTextId;
-    }
-
-    /** Used by Spring Boot for property binding. */
-    public void setDeviceId(String deviceId) {
-      this.deviceId = deviceId;
-    }
-
-    /** Used by Spring Boot for property binding. */
-    public void setSourceSystem(String sourceSystem) {
-      this.sourceSystem = sourceSystem;
-    }
-  }
+  public record Identifiers(
+      String patientId,
+      String encounterId,
+      String rezeptMedicationRequestId,
+      String rezeptMedicationId,
+      String rezeptMedicationTextId,
+      String deviceId,
+      String sourceSystem) {}
 
   /** Application-specific FHIR codings, extending the to-fhir starter's defaults. */
   @Getter

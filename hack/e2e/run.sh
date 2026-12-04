@@ -136,7 +136,7 @@ if ! grep -q "partitions assigned: \[${INPUT_TOPIC}" <<<"${logs}"; then
 fi
 
 log "starting Kafka client pod used to seed fixtures and read back results"
-kubectl run kafka-client -n "${NAMESPACE}" --image=docker.io/apache/kafka:4.3.0 --restart=Never --command -- sleep 3600
+kubectl run kafka-client -n "${NAMESPACE}" --image=docker.io/apache/kafka:4.3.1@sha256:77e3df9054047a88b520d0cc46e16696d3b22022e1d580aeccd2632df6532837 --restart=Never --command -- sleep 3600
 kubectl wait --for=condition=Ready pod/kafka-client -n "${NAMESPACE}" --timeout=60s
 
 FIXTURES_FILE="${WORK_DIR}/fixtures.ndjson"

@@ -1,4 +1,6 @@
 // groovylint-disable NestedBlockDepth
+import net.ltgt.gradle.errorprone.CheckSeverity
+
 plugins {
     id 'java'
     id 'jacoco'
@@ -83,7 +85,7 @@ spotless {
 }
 
 // via <https://stackoverflow.com/questions/24936781/gradle-plugin-project-version-number>
-task printVersion {
+tasks.register('printVersion') {
     doLast {
         println project.version
     }
@@ -117,8 +119,6 @@ jacocoTestReport {
         xml.required = true
     }
 }
-
-import net.ltgt.gradle.errorprone.CheckSeverity
 
 tasks.withType(JavaCompile).configureEach {
     options.errorprone {
