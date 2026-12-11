@@ -79,17 +79,7 @@
       } ],
       "code": {
         "text": "LEVOFLOXACIN HEUMANN 500MG FTA N3 10St"
-      },
-      "ingredient": [ {
-        "itemCodeableConcept": {
-          "coding": [ {
-            "extension": [ {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "asked-unknown"
-            } ]
-          } ]
-        }
-      } ]
+      }
     },
     "request": {
       "method": "PUT",

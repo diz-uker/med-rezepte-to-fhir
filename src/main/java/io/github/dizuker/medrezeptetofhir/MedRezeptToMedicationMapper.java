@@ -8,7 +8,6 @@ import io.github.dizuker.medrezeptetofhir.models.MedRezept;
 import io.github.dizuker.medrezeptetofhir.models.MedRezept.Ingredient;
 import io.github.dizuker.tofhir.FhirExtensions.DataAbsentReason;
 import io.github.dizuker.tofhir.IdUtils;
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import org.hl7.fhir.r4.model.CodeableConcept;
@@ -64,7 +63,9 @@ public class MedRezeptToMedicationMapper {
     medication.setId(IdUtils.fromIdentifier(identifier));
     medication.getMeta().addProfile(Medikation.Profiles.miiPrMedikationMedication());
     medication.setCode(mapCode(rezept));
-    mapIngredients(rezept.ingredients()).forEach(i -> medication.addIngredient().setItem(i));
+    // Medication.ingredient is optional in the MII profile, so a Rezept without ingredients maps to
+    // a Medication without any, instead of one with a data-absent-reason placeholder.
+    rezept.ingredients().forEach(i -> medication.addIngredient().setItem(mapIngredient(i)));
     mapForm(rezept.ifaPharmFormCode()).ifPresent(medication::setForm);
     return Optional.of(medication);
   }
@@ -89,15 +90,6 @@ public class MedRezeptToMedicationMapper {
 
     rezept.atcCodes().forEach(atc -> code.addCoding(fhirProperties.codings().atc().setCode(atc)));
     return code;
-  }
-
-  private List<CodeableConcept> mapIngredients(List<Ingredient> ingredients) {
-    if (ingredients.isEmpty()) {
-      var unknown = new CodeableConcept();
-      unknown.addCoding().addExtension(DataAbsentReason.askedUnknown());
-      return List.of(unknown);
-    }
-    return ingredients.stream().map(this::mapIngredient).toList();
   }
 
   private CodeableConcept mapIngredient(Ingredient ingredient) {
