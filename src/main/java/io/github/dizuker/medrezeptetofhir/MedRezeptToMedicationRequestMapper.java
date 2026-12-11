@@ -6,9 +6,9 @@ import io.github.dizuker.medrezeptetofhir.models.MedRezept;
 import io.github.dizuker.tofhir.IdUtils;
 import io.github.dizuker.tofhir.ReferenceUtils;
 import java.time.ZoneId;
+import java.util.Locale;
 import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.CodeableConcept;
-import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.MedicationRequest;
@@ -16,7 +16,6 @@ import org.hl7.fhir.r4.model.MedicationRequest.MedicationRequestIntent;
 import org.hl7.fhir.r4.model.MedicationRequest.MedicationRequestStatus;
 import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.ResourceType;
-import org.hl7.fhir.r4.model.codesystems.MedicationrequestCategory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -41,7 +40,7 @@ public class MedRezeptToMedicationRequestMapper {
     var identifier =
         new Identifier()
             .setSystem(identifiers.rezeptMedicationRequestId())
-            .setValue(rezept.rezeptId() + "-" + rezept.rezeptPos());
+            .setValue(mapIdentifierValue(rezept));
     request.addIdentifier(identifier);
     request.setId(IdUtils.fromIdentifier(identifier));
     request.getMeta().addProfile(Medikation.Profiles.miiPrMedikationMedicationRequest());
@@ -49,10 +48,8 @@ public class MedRezeptToMedicationRequestMapper {
     request.setStatus(MedicationRequestStatus.UNKNOWN);
     request.setIntent(MedicationRequestIntent.ORDER);
     request.setReported(new BooleanType(false));
-    var outpatient = MedicationrequestCategory.OUTPATIENT;
-    request.addCategory(
-        new CodeableConcept(
-            new Coding(outpatient.getSystem(), outpatient.toCode(), outpatient.getDisplay())));
+    // no category: whether a Rezept is an outpatient or a discharge prescription can't be
+    // reliably derived from the source data
 
     var patientIdentifier =
         new Identifier()
@@ -93,5 +90,20 @@ public class MedRezeptToMedicationRequestMapper {
 
     request.setMedication(medicationReference);
     return request;
+  }
+
+  /**
+   * Rezept IDs are only unique within their source system, so its Quelle, if set, prefixes the
+   * identifier value. It is lower-cased, so that e.g. "ACM" and "acm" don't make different
+   * identifiers.
+   */
+  private static String mapIdentifierValue(MedRezept rezept) {
+    var idAndPos = rezept.rezeptId() + "-" + rezept.rezeptPos();
+    var quelle = rezept.rezeptQuelle();
+    if (!StringUtils.hasText(quelle)) {
+      LOG.warn("Rezept Quelle is unset, not prefixing the identifier with it.");
+      return idAndPos;
+    }
+    return quelle.toLowerCase(Locale.ROOT) + "-" + idAndPos;
   }
 }

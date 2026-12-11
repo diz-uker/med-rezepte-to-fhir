@@ -55,7 +55,11 @@ class MedRezeptToFhirBundleMapperTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"rezept-no-usable-text.json", "rezept-no-patient-id.json"})
+  @ValueSource(
+      strings = {
+        "rezept-no-usable-text.json",
+        "rezept-no-patient-id.json",
+      })
   void map_withIncompleteRecord_shouldSkipMapping(String sourceFile) {
     var mapped = sut.map(Fixtures.load(sourceFile));
 

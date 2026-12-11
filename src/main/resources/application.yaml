@@ -15,6 +15,10 @@ fhir:
     source: ""
 
 spring:
+  config:
+    # makes the build-info.properties' build.* keys (also backing the BuildProperties bean) available as
+    # properties, e.g. for FHIR_META_SOURCE="<source>:med-rezepte-to-fhir:${build.version}"
+    import: "${spring.info.build.location:classpath:META-INF/build-info.properties}"
   application:
     name: med-rezepte-to-fhir
   kafka:
