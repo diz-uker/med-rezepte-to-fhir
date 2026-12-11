@@ -1,6 +1,7 @@
 package io.github.dizuker.medrezeptetofhir;
 
 import io.github.dizuker.tofhir.IdUtils;
+import java.util.Objects;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.ContactPoint.ContactPointSystem;
 import org.hl7.fhir.r4.model.Device;
@@ -12,15 +13,22 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class DeviceMapper {
-  private final MedRezepteToFhirProperties fhirProperties;
-  private final String appVersion;
+  // built once, since it only depends on configuration and the app version
+  private final Device device;
 
   public DeviceMapper(MedRezepteToFhirProperties fhirProperties, BuildProperties buildProperties) {
-    this.fhirProperties = fhirProperties;
-    this.appVersion = buildProperties.getVersion();
+    var appVersion =
+        Objects.requireNonNull(
+            buildProperties.getVersion(), "build-info.properties is missing the build.version");
+    this.device = createDevice(fhirProperties, appVersion);
   }
 
+  /** Returns a fresh copy of this application's Device, since HAPI resources are mutable. */
   public Device map() {
+    return device.copy();
+  }
+
+  private static Device createDevice(MedRezepteToFhirProperties fhirProperties, String appVersion) {
     var device = new Device();
     var identifier =
         new Identifier()
