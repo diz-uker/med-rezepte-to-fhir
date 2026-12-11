@@ -84,7 +84,6 @@
           "display": "Polyspectran® Tropfen, 7500 I.E./ml 3500 I.E./ml 20 µg/ml Augen- und Ohrentropfen, Lösung 5ml N1"
         }, {
           "system": "http://fhir.de/CodeSystem/bfarm/atc",
-          "version": "2026",
           "code": "S03AA23"
         } ],
         "text": "Polyspectran® Tropfen, 7500 I.E./ml 3500 I.E./ml 20 µg/ml Augen- und Ohrentropfen, Lösung 5ml N1"

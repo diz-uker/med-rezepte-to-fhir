@@ -70,7 +70,6 @@
           "display": "Moxifloxacin AbZ 400 mg 14 Filmtbl. N1"
         }, {
           "system": "http://fhir.de/CodeSystem/bfarm/atc",
-          "version": "2026",
           "code": "J01MA14"
         } ],
         "text": "Moxifloxacin AbZ 400 mg 14 Filmtbl. N1"

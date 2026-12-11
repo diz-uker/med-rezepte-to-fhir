@@ -81,7 +81,6 @@
           "display": "NovoRapid® 100 Einheiten/ml, 10ml 5 Durchstechfl. N3"
         }, {
           "system": "http://fhir.de/CodeSystem/bfarm/atc",
-          "version": "2026",
           "code": "A10AB05"
         } ],
         "text": "NovoRapid® 100 Einheiten/ml, 10ml 5 Durchstechfl. N3"

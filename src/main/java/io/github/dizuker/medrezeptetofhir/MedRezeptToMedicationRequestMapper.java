@@ -1,6 +1,7 @@
 package io.github.dizuker.medrezeptetofhir;
 
 import de.medizininformatikinitiative.kerndatensatz.medikation.Medikation;
+import hl7.terminology.r4.Terminology.CodeSystems.IdentifierType;
 import io.github.dizuker.medrezeptetofhir.models.MedRezept;
 import io.github.dizuker.tofhir.IdUtils;
 import io.github.dizuker.tofhir.ReferenceUtils;
@@ -14,6 +15,7 @@ import org.hl7.fhir.r4.model.MedicationRequest.MedicationRequestIntent;
 import org.hl7.fhir.r4.model.MedicationRequest.MedicationRequestStatus;
 import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.ResourceType;
+import org.hl7.fhir.r4.model.codesystems.MedicationrequestCategory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -49,21 +51,15 @@ public class MedRezeptToMedicationRequestMapper {
     request
         .addCategory()
         .addCoding()
-        .setSystem(fhirProperties.systems().medicationrequestCategory())
-        .setCode("outpatient")
-        .setDisplay("Outpatient");
+        .setSystem(MedicationrequestCategory.OUTPATIENT.getSystem())
+        .setCode(MedicationrequestCategory.OUTPATIENT.toCode())
+        .setDisplay(MedicationrequestCategory.OUTPATIENT.getDisplay());
 
-    var patientIdType = new CodeableConcept();
-    patientIdType
-        .addCoding()
-        .setSystem(fhirProperties.systems().identifierType())
-        .setCode("MR")
-        .setDisplay("Medical record number");
     var patientIdentifier =
         new Identifier()
             .setSystem(identifiers.patientId())
             .setValue(rezept.patientId())
-            .setType(patientIdType);
+            .setType(new CodeableConcept(IdentifierType.MR.coding()));
     var patientReference =
         ReferenceUtils.createReferenceTo(patientIdentifier, ResourceType.Patient)
             .setIdentifier(patientIdentifier);
@@ -85,17 +81,11 @@ public class MedRezeptToMedicationRequestMapper {
     if (!StringUtils.hasText(rezept.fallId())) {
       LOG.warn("Fall ID is unset, not setting encounter reference.");
     } else {
-      var encounterIdType = new CodeableConcept();
-      encounterIdType
-          .addCoding()
-          .setSystem(fhirProperties.systems().identifierType())
-          .setCode("VN")
-          .setDisplay("Visit number");
       var encounterIdentifier =
           new Identifier()
               .setSystem(identifiers.encounterId())
               .setValue(rezept.fallId())
-              .setType(encounterIdType);
+              .setType(new CodeableConcept(IdentifierType.VN.coding()));
       var encounterReference =
           ReferenceUtils.createReferenceTo(encounterIdentifier, ResourceType.Encounter)
               .setIdentifier(encounterIdentifier);
