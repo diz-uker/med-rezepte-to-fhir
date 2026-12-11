@@ -2,6 +2,7 @@ package io.github.dizuker.medrezeptetofhir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ca.uhn.fhir.context.FhirContext;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -14,6 +15,7 @@ import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
+import org.hl7.fhir.r4.model.Bundle;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -49,6 +51,7 @@ class MedRezepteToFhirProcessorKafkaIntegrationTest {
   static final String INPUT_TOPIC = "dwh.med-rezepte";
   static final String OUTPUT_TOPIC = "fhir.med-rezepte";
   static final String PROVENANCE_TOPIC = "fhir.med-rezepte.provenance";
+  private static final FhirContext FHIR_CONTEXT = FhirContext.forR4();
 
   @Autowired private EmbeddedKafkaBroker broker;
 
@@ -73,7 +76,14 @@ class MedRezepteToFhirProcessorKafkaIntegrationTest {
     // the malformed record is skipped by the ErrorHandlingDeserializer and the tombstone by the
     // processor, instead of either one blocking the partition, so the valid record is still mapped.
     assertThat(consumeAll(OUTPUT_TOPIC, 1)).hasSize(1);
-    assertThat(consumeAll(PROVENANCE_TOPIC, 1)).hasSize(1);
+    var provenanceRecords = consumeAll(PROVENANCE_TOPIC, 1);
+    assertThat(provenanceRecords).hasSize(1);
+
+    // the provenance record is keyed by its own bundle id
+    var provenanceRecord = provenanceRecords.iterator().next();
+    var provenanceBundle =
+        FHIR_CONTEXT.newJsonParser().parseResource(Bundle.class, provenanceRecord.value());
+    assertThat(provenanceRecord.key()).isEqualTo(provenanceBundle.getIdElement().getIdPart());
   }
 
   @ParameterizedTest

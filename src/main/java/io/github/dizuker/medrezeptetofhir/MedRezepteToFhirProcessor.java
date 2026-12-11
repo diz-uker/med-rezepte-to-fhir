@@ -61,7 +61,9 @@ public class MedRezepteToFhirProcessor {
 
   private void sendProvenance(DataAndProvenanceBundles bundles) {
     var messageKey = bundles.dataBundle().getId();
-    var provenanceMessageKey = "provenance-" + messageKey;
+    // TransactionBuilder already derives a distinct id for the provenance bundle, so that it never
+    // shares a key with its data bundle on a compacted topic.
+    var provenanceMessageKey = bundles.provenanceBundle().getId();
     var sent =
         streamBridge.send(
             PROVENANCE_BINDING,
