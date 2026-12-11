@@ -107,11 +107,11 @@ tasks.register('printVersion') {
 tasks.register('generateConstants', JavaExec) {
     group = 'codegen'
     description = 'Regenerates Java constant classes in src/main/java from CodeSystem JSON files ' +
-        'in src/main/resources (EDQM Standard Terms, KBV Darreichungsform). Review the diff and commit.'
+        'in src/codegen/resources (EDQM Standard Terms, KBV Darreichungsform). Review the diff and commit.'
     classpath = sourceSets.codegen.runtimeClasspath
     mainClass = 'io.github.dizuker.medrezeptetofhir.codegen.GenerateConstants'
     args = [
-        layout.projectDirectory.dir('src/main/resources').asFile.path,
+        layout.projectDirectory.dir('src/codegen/resources').asFile.path,
         layout.projectDirectory.dir('src/main/java').asFile.path,
     ]
     finalizedBy 'spotlessApply'
