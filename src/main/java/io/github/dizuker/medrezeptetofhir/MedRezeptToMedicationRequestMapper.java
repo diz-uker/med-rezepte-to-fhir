@@ -5,7 +5,6 @@ import io.github.dizuker.medrezeptetofhir.models.MedRezept;
 import io.github.dizuker.tofhir.IdUtils;
 import io.github.dizuker.tofhir.ReferenceUtils;
 import java.time.ZoneId;
-import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.DateTimeType;
@@ -18,6 +17,7 @@ import org.hl7.fhir.r4.model.ResourceType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 @Service
 public class MedRezeptToMedicationRequestMapper {
@@ -78,11 +78,11 @@ public class MedRezeptToMedicationRequestMapper {
       LOG.warn("Rezept Datum is unset");
     }
 
-    if (StringUtils.isNotBlank(rezept.signatur())) {
+    if (StringUtils.hasText(rezept.signatur())) {
       request.addDosageInstruction().setText(rezept.signatur());
     }
 
-    if (StringUtils.isBlank(rezept.fallId())) {
+    if (!StringUtils.hasText(rezept.fallId())) {
       LOG.warn("Fall ID is unset, not setting encounter reference.");
     } else {
       var encounterIdType = new CodeableConcept();

@@ -11,7 +11,6 @@ import io.github.dizuker.tofhir.IdUtils;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.Medication;
@@ -19,6 +18,7 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 @Service
 public class MedRezeptToMedicationMapper {
@@ -47,9 +47,9 @@ public class MedRezeptToMedicationMapper {
     // happens to slugify to a PZN can't collide with the Medication of that PZN.
     var identifiers = fhirProperties.systems().identifiers();
     Identifier identifier;
-    if (StringUtils.isNotBlank(pzn)) {
+    if (StringUtils.hasText(pzn)) {
       identifier = new Identifier().setSystem(identifiers.rezeptMedicationId()).setValue(pzn);
-    } else if (StringUtils.isNotBlank(verschreibungSlug)) {
+    } else if (StringUtils.hasText(verschreibungSlug)) {
       identifier =
           new Identifier()
               .setSystem(identifiers.rezeptMedicationTextId())
@@ -72,9 +72,9 @@ public class MedRezeptToMedicationMapper {
   private CodeableConcept mapCode(MedRezept rezept) {
     var code = new CodeableConcept();
     var pzn = rezept.pzn();
-    if (StringUtils.isNotBlank(pzn)) {
+    if (StringUtils.hasText(pzn)) {
       var pznCoding = fhirProperties.codings().pzn().setCode(pzn);
-      if (StringUtils.isNotBlank(rezept.packageName())) {
+      if (StringUtils.hasText(rezept.packageName())) {
         pznCoding.setDisplay(rezept.packageName());
         code.setText(rezept.packageName());
       }
@@ -102,7 +102,7 @@ public class MedRezeptToMedicationMapper {
 
   private CodeableConcept mapIngredient(Ingredient ingredient) {
     var coding = fhirProperties.codings().ask();
-    if (StringUtils.isNotBlank(ingredient.ask())) {
+    if (StringUtils.hasText(ingredient.ask())) {
       coding.setCode(ingredient.ask());
     } else {
       coding.getCodeElement().addExtension(DataAbsentReason.asText());
@@ -111,7 +111,7 @@ public class MedRezeptToMedicationMapper {
   }
 
   private Optional<CodeableConcept> mapForm(@Nullable String ifaCode) {
-    if (StringUtils.isBlank(ifaCode)) {
+    if (!StringUtils.hasText(ifaCode)) {
       return Optional.empty();
     }
 

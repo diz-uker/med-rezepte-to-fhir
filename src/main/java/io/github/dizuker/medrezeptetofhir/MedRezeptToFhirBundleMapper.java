@@ -6,12 +6,12 @@ import io.github.dizuker.tofhir.TransactionBuilder;
 import io.github.dizuker.tofhir.TransactionBuilder.DataAndProvenanceBundles;
 import java.util.List;
 import java.util.Optional;
-import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 @Service
 public class MedRezeptToFhirBundleMapper {
@@ -34,17 +34,17 @@ public class MedRezeptToFhirBundleMapper {
   }
 
   public Optional<DataAndProvenanceBundles> map(MedRezept rezept) {
-    if (StringUtils.isBlank(rezept.rezeptId())) {
+    if (!StringUtils.hasText(rezept.rezeptId())) {
       LOG.warn("Rezept ID is unset, skipping.");
       return Optional.empty();
     }
 
-    if (StringUtils.isBlank(rezept.rezeptPos())) {
+    if (!StringUtils.hasText(rezept.rezeptPos())) {
       LOG.warn("Rezept Position is unset, skipping.");
       return Optional.empty();
     }
 
-    if (StringUtils.isBlank(rezept.patientId())) {
+    if (!StringUtils.hasText(rezept.patientId())) {
       LOG.warn("Patient ID is unset, skipping.");
       return Optional.empty();
     }
@@ -58,7 +58,7 @@ public class MedRezeptToFhirBundleMapper {
     var medicationReference =
         ReferenceUtils.createReferenceTo(medication)
             .setDisplay(
-                StringUtils.isNotBlank(rezept.verschreibung())
+                StringUtils.hasText(rezept.verschreibung())
                     ? rezept.verschreibung()
                     : medication.getCode().getText());
 
@@ -67,7 +67,7 @@ public class MedRezeptToFhirBundleMapper {
     var device = deviceMapper.map();
 
     var metaSource = fhirProperties.meta().source();
-    if (StringUtils.isNotBlank(metaSource)) {
+    if (StringUtils.hasText(metaSource)) {
       for (var resource : List.of(request, medication, device)) {
         resource.getMeta().setSource(metaSource);
       }
