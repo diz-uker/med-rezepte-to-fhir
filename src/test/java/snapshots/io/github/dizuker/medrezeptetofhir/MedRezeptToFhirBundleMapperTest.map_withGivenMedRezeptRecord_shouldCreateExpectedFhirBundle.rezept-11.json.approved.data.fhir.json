@@ -98,7 +98,7 @@
           "code": "FTA",
           "display": "Filmtabletten"
         } ],
-        "text": "FTA"
+        "text": "Filmtabletten"
       },
       "ingredient": [ {
         "itemCodeableConcept": {

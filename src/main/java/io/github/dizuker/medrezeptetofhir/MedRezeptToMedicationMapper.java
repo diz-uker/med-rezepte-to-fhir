@@ -107,19 +107,22 @@ public class MedRezeptToMedicationMapper {
       return Optional.empty();
     }
 
-    var form = new CodeableConcept().setText(ifaCode);
     // IFA codes are the codes of the KBV Darreichungsform CodeSystem, which the EDQM mapping is
     // keyed by, so a code unknown to KBV can't have an EDQM mapping either.
     var doseForm = KbvCsSfhirKbvDarreichungsform.fromValue(ifaCode);
     if (doseForm.isEmpty()) {
       LOG.warn("IFA code {} not found in KBV Darreichungsform", ifaCode);
-      return Optional.of(form);
+      // without a known code, the raw IFA code is the only text there is
+      return Optional.of(new CodeableConcept().setText(ifaCode));
     }
 
+    var kbvCoding = doseForm.get().coding();
+    // the text is the human-readable dose form, e.g. "Filmtabletten" rather than "FTA"
+    var form = new CodeableConcept().setText(kbvCoding.getDisplay());
     IfaDoseFormMapper.lookup(doseForm.get())
         .ifPresentOrElse(
             form::addCoding, () -> LOG.warn("IFA code {} not found in EDQM mapping", ifaCode));
-    form.addCoding(doseForm.get().coding());
+    form.addCoding(kbvCoding);
     return Optional.of(form);
   }
 }

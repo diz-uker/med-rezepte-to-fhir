@@ -8,6 +8,7 @@ import io.github.dizuker.tofhir.ReferenceUtils;
 import java.time.ZoneId;
 import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.CodeableConcept;
+import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.MedicationRequest;
@@ -48,12 +49,10 @@ public class MedRezeptToMedicationRequestMapper {
     request.setStatus(MedicationRequestStatus.UNKNOWN);
     request.setIntent(MedicationRequestIntent.ORDER);
     request.setReported(new BooleanType(false));
-    request
-        .addCategory()
-        .addCoding()
-        .setSystem(MedicationrequestCategory.OUTPATIENT.getSystem())
-        .setCode(MedicationrequestCategory.OUTPATIENT.toCode())
-        .setDisplay(MedicationrequestCategory.OUTPATIENT.getDisplay());
+    var outpatient = MedicationrequestCategory.OUTPATIENT;
+    request.addCategory(
+        new CodeableConcept(
+            new Coding(outpatient.getSystem(), outpatient.toCode(), outpatient.getDisplay())));
 
     var patientIdentifier =
         new Identifier()

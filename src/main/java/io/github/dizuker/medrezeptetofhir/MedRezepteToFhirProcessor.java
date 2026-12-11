@@ -9,12 +9,14 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.support.MessageBuilder;
-import org.springframework.stereotype.Service;
 
-@Service
+// a configuration class, since it only contributes the "sink" function bean; proxyBeanMethods is
+// off because no @Bean method calls another.
+@Configuration(proxyBeanMethods = false)
 public class MedRezepteToFhirProcessor {
   private static final Logger LOG = LoggerFactory.getLogger(MedRezepteToFhirProcessor.class);
   private static final String PROVENANCE_BINDING = "provenance-out-0";
