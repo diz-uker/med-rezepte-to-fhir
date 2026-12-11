@@ -77,6 +77,10 @@ spring:
                 spring.json.trusted.packages: io.github.dizuker.medrezeptetofhir.models
           sink-out-0:
             producer:
+              # wait for the broker to acknowledge the data record before the input offset is
+              # committed, otherwise a failed send (e.g. a record above max.request.size) is lost
+              # instead of failing the input record and sending it to the DLQ.
+              sync: true
               configuration:
                 key.serializer: org.apache.kafka.common.serialization.StringSerializer
                 value.serializer: org.miracum.kafka.serializers.KafkaFhirSerializer

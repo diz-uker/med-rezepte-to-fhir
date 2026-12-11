@@ -1,10 +1,14 @@
 package io.github.dizuker.medrezeptetofhir;
 
 import io.github.dizuker.tofhir.config.ToFhirProperties;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
 
 /**
  * Extends the to-fhir starter's {@link ToFhirProperties} with this application's own systems, while
@@ -15,14 +19,19 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * convention; setters stay hand-written with the standard "set" prefix, since Spring's
  * {@code @ConfigurationProperties} binder doesn't recognize fluent (no-prefix) setters. The types
  * that don't extend the starter's are records, bound via their constructor.
+ *
+ * <p>The properties are validated at startup, so a missing or blank system fails the application
+ * start instead of every mapped record.
  */
 @Getter
 @Accessors(fluent = true)
 @ConfigurationProperties(prefix = "fhir")
-@SuppressWarnings("NullAway.Init") // fields are set by Spring's property binder
+@Validated
+// fields are set by Spring's property binder, and validated to be non-blank
+@SuppressWarnings("NullAway.Init")
 public class MedRezepteToFhirProperties extends ToFhirProperties {
-  private Systems systems = new Systems();
-  private String sourceSystemValueTemplate;
+  @Valid private Systems systems = new Systems();
+  @NotBlank private String sourceSystemValueTemplate;
   private Meta meta = new Meta(null);
 
   /** Used by Spring Boot for property binding. */
@@ -50,10 +59,11 @@ public class MedRezepteToFhirProperties extends ToFhirProperties {
   /** Application-specific FHIR systems, extending the to-fhir starter's defaults. */
   @Getter
   @Accessors(fluent = true)
-  @SuppressWarnings("NullAway.Init") // fields are set by Spring's property binder
+  // fields are set by Spring's property binder, and validated to be non-blank
+  @SuppressWarnings("NullAway.Init")
   public static class Systems extends ToFhirProperties.Systems {
-    private Identifiers identifiers;
-    private String fullUrlBase;
+    @Valid @NotNull private Identifiers identifiers;
+    @NotBlank private String fullUrlBase;
 
     /** Used by Spring Boot for property binding. */
     public void setIdentifiers(Identifiers identifiers) {
@@ -68,11 +78,11 @@ public class MedRezepteToFhirProperties extends ToFhirProperties {
 
   /** Application-specific identifier systems. */
   public record Identifiers(
-      String patientId,
-      String encounterId,
-      String rezeptMedicationRequestId,
-      String rezeptMedicationId,
-      String rezeptMedicationTextId,
-      String deviceId,
-      String sourceSystem) {}
+      @NotBlank String patientId,
+      @NotBlank String encounterId,
+      @NotBlank String rezeptMedicationRequestId,
+      @NotBlank String rezeptMedicationId,
+      @NotBlank String rezeptMedicationTextId,
+      @NotBlank String deviceId,
+      @NotBlank String sourceSystem) {}
 }

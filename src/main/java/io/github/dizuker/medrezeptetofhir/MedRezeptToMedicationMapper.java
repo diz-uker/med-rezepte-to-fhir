@@ -65,7 +65,11 @@ public class MedRezeptToMedicationMapper {
     medication.setCode(mapCode(rezept));
     // Medication.ingredient is optional in the MII profile, so a Rezept without ingredients maps to
     // a Medication without any, instead of one with a data-absent-reason placeholder.
-    rezept.ingredients().forEach(i -> medication.addIngredient().setItem(mapIngredient(i)));
+    // An ingredient with neither a name nor an ASK code carries no information, and its as-text
+    // data-absent-reason would claim a text that isn't there, so it is skipped.
+    rezept.ingredients().stream()
+        .filter(i -> StringUtils.hasText(i.name()) || StringUtils.hasText(i.ask()))
+        .forEach(i -> medication.addIngredient().setItem(mapIngredient(i)));
     mapForm(rezept.ifaPharmFormCode()).ifPresent(medication::setForm);
     return Optional.of(medication);
   }
