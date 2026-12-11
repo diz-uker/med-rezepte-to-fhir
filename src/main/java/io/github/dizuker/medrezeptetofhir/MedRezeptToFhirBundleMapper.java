@@ -7,7 +7,6 @@ import io.github.dizuker.tofhir.TransactionBuilder.DataAndProvenanceBundles;
 import java.util.List;
 import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
-import org.hl7.fhir.r4.model.Bundle.BundleType;
 import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.Reference;
 import org.slf4j.Logger;
@@ -86,8 +85,7 @@ public class MedRezeptToFhirBundleMapper {
 
     var trxBuilder =
         new TransactionBuilder()
-            .withId(request.getId())
-            .withType(BundleType.TRANSACTION)
+            .withId(request.getIdElement())
             .failOnDuplicateEntries()
             .withFullUrlBase(fhirProperties.systems().fullUrlBase())
             .withProvenance(device, what)
