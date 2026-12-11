@@ -16,13 +16,6 @@
       } ],
       "status": "unknown",
       "intent": "order",
-      "category": [ {
-        "coding": [ {
-          "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
-          "code": "outpatient",
-          "display": "Outpatient"
-        } ]
-      } ],
       "reportedBoolean": false,
       "medicationReference": {
         "reference": "Medication/abcb3919ea3d94ba60d1d89b36f8ca4784621f4d5bb80c4dc16a2983a965c2b5"

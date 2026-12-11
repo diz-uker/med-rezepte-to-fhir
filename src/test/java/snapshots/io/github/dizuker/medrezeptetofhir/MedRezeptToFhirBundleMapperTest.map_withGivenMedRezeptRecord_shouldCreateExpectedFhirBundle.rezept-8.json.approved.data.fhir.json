@@ -1,28 +1,21 @@
 {
   "resourceType": "Bundle",
-  "id": "32d31d75d87adf80a0035e218921000c7b6b7b914acba3486a5778186838be1e",
+  "id": "191ad1c729cc4b80f8fdb8e0ce49fbba1a13071d29858fd4b4c4465c457f3a01",
   "type": "transaction",
   "entry": [ {
-    "fullUrl": "https://diz-uker.github.io/med-rezepte-to-fhir/fhir/MedicationRequest/32d31d75d87adf80a0035e218921000c7b6b7b914acba3486a5778186838be1e",
+    "fullUrl": "https://diz-uker.github.io/med-rezepte-to-fhir/fhir/MedicationRequest/191ad1c729cc4b80f8fdb8e0ce49fbba1a13071d29858fd4b4c4465c457f3a01",
     "resource": {
       "resourceType": "MedicationRequest",
-      "id": "32d31d75d87adf80a0035e218921000c7b6b7b914acba3486a5778186838be1e",
+      "id": "191ad1c729cc4b80f8fdb8e0ce49fbba1a13071d29858fd4b4c4465c457f3a01",
       "meta": {
         "profile": [ "https://www.medizininformatik-initiative.de/fhir/core/modul-medikation/StructureDefinition/MedicationRequest" ]
       },
       "identifier": [ {
         "system": "https://diz-uker.github.io/med-rezepte-to-fhir/identifiers/rezept-medication-request-id",
-        "value": "8-1"
+        "value": "acm-8-1"
       } ],
       "status": "unknown",
       "intent": "order",
-      "category": [ {
-        "coding": [ {
-          "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
-          "code": "outpatient",
-          "display": "Outpatient"
-        } ]
-      } ],
       "reportedBoolean": false,
       "medicationReference": {
         "reference": "Medication/edf6d101986bec12a9e37bef6ca2f963e13d07d9b3cab07fe65853745a8f8da6",
@@ -60,7 +53,7 @@
     },
     "request": {
       "method": "PUT",
-      "url": "MedicationRequest/32d31d75d87adf80a0035e218921000c7b6b7b914acba3486a5778186838be1e"
+      "url": "MedicationRequest/191ad1c729cc4b80f8fdb8e0ce49fbba1a13071d29858fd4b4c4465c457f3a01"
     }
   }, {
     "fullUrl": "https://diz-uker.github.io/med-rezepte-to-fhir/fhir/Medication/edf6d101986bec12a9e37bef6ca2f963e13d07d9b3cab07fe65853745a8f8da6",
