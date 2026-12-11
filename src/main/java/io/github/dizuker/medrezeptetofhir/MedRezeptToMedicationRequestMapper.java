@@ -3,6 +3,7 @@ package io.github.dizuker.medrezeptetofhir;
 import de.medizininformatikinitiative.kerndatensatz.medikation.Medikation;
 import io.github.dizuker.medrezeptetofhir.models.MedRezept;
 import io.github.dizuker.tofhir.IdUtils;
+import io.github.dizuker.tofhir.ReferenceUtils;
 import java.time.ZoneId;
 import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.r4.model.BooleanType;
@@ -63,8 +64,9 @@ public class MedRezeptToMedicationRequestMapper {
             .setSystem(identifiers.patientId())
             .setValue(rezept.patientId())
             .setType(patientIdType);
-    var patientId = IdUtils.fromIdentifier(patientIdentifier, ResourceType.Patient);
-    var patientReference = new Reference(patientId).setIdentifier(patientIdentifier);
+    var patientReference =
+        ReferenceUtils.createReferenceTo(patientIdentifier, ResourceType.Patient)
+            .setIdentifier(patientIdentifier);
     request.setSubject(patientReference);
 
     var rezeptDatum = rezept.rezeptDatum();
@@ -94,8 +96,9 @@ public class MedRezeptToMedicationRequestMapper {
               .setSystem(identifiers.encounterId())
               .setValue(rezept.fallId())
               .setType(encounterIdType);
-      var encounterId = IdUtils.fromIdentifier(encounterIdentifier, ResourceType.Encounter);
-      var encounterReference = new Reference(encounterId).setIdentifier(encounterIdentifier);
+      var encounterReference =
+          ReferenceUtils.createReferenceTo(encounterIdentifier, ResourceType.Encounter)
+              .setIdentifier(encounterIdentifier);
       request.setEncounter(encounterReference);
     }
 
