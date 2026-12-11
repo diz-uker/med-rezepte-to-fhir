@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.29](https://github.com/diz-uker/med-rezepte-to-fhir/compare/v0.1.28...v0.1.29) (2026-12-11)
+
+
+### Bug Fixes
+
+* build version access and rm category ([#53](https://github.com/diz-uker/med-rezepte-to-fhir/issues/53)) ([e1aad06](https://github.com/diz-uker/med-rezepte-to-fhir/commit/e1aad06647562b844536215fb36ab060bd78664b))
+
 ## [0.1.28](https://github.com/diz-uker/med-rezepte-to-fhir/compare/v0.1.27...v0.1.28) (2026-12-11)
 
 
