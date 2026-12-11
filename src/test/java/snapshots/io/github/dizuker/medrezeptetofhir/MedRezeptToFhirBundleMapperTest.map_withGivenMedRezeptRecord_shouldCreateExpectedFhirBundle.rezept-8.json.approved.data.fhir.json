@@ -87,10 +87,6 @@
       },
       "form": {
         "coding": [ {
-          "system": "http://standardterms.edqm.eu",
-          "code": "30069000",
-          "display": "Vial"
-        }, {
           "system": "https://fhir.kbv.de/CodeSystem/KBV_CS_SFHIR_KBV_DARREICHUNGSFORM",
           "code": "DFL",
           "display": "Durchstechflaschen"
