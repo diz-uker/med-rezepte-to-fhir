@@ -10,13 +10,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.stream.binder.test.TestChannelBinderConfiguration;
 import org.springframework.context.annotation.Import;
 
-@SpringBootTest(properties = "fhir.meta.source=test-data-source:0.0.0-test")
+// ${build.version} resolves to the build.version of test-build-info.properties
+@SpringBootTest(properties = "fhir.meta.source=test-data-source:${build.version}")
 @Import(TestChannelBinderConfiguration.class)
 class MedRezeptToFhirBundleMapperMetaSourceTest {
   @Autowired private MedRezeptToFhirBundleMapper sut;
 
   @Test
-  void map_withMetaSourceSet_shouldSetMetaSourceOnDataResources() {
+  void map_withMetaSourceSetUsingBuildVersion_shouldSetResolvedMetaSourceOnDataResources() {
     var mapped = sut.map(Fixtures.load("rezept-6.json")).orElseThrow();
 
     var resources =
