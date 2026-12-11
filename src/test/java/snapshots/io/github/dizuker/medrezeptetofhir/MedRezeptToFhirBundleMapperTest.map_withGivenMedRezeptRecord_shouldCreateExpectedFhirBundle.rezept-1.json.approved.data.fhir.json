@@ -82,17 +82,7 @@
           "system": "http://fhir.de/CodeSystem/ifa/pzn",
           "code": "08806317"
         } ]
-      },
-      "ingredient": [ {
-        "itemCodeableConcept": {
-          "coding": [ {
-            "extension": [ {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "asked-unknown"
-            } ]
-          } ]
-        }
-      } ]
+      }
     },
     "request": {
       "method": "PUT",

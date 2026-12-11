@@ -12,8 +12,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Regenerates Java constant classes from local FHIR CodeSystem JSON files in {@code
- * src/main/resources}. These are one-off local files, not restorable FHIR IG packages, so they are
- * scanned directly with {@link IgPackageScanner} instead of going through ig-codegen's
+ * src/codegen/resources}. These are one-off local files, not restorable FHIR IG packages, so they
+ * are scanned directly with {@link IgPackageScanner} instead of going through ig-codegen's
  * package.json-driven {@code IgCodegen} entry point. Run via the {@code generateConstants} Gradle
  * task; review the diff and commit.
  */

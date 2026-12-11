@@ -84,7 +84,6 @@
           "display": "Phenhydan® 100 mg 200 Tbl. N3"
         }, {
           "system": "http://fhir.de/CodeSystem/bfarm/atc",
-          "version": "2026",
           "code": "N03AB02"
         } ],
         "text": "Phenhydan® 100 mg 200 Tbl. N3"
@@ -99,7 +98,7 @@
           "code": "TAB",
           "display": "Tabletten"
         } ],
-        "text": "TAB"
+        "text": "Tabletten"
       },
       "ingredient": [ {
         "itemCodeableConcept": {

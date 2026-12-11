@@ -81,22 +81,17 @@
           "display": "NovoRapid® 100 Einheiten/ml, 10ml 5 Durchstechfl. N3"
         }, {
           "system": "http://fhir.de/CodeSystem/bfarm/atc",
-          "version": "2026",
           "code": "A10AB05"
         } ],
         "text": "NovoRapid® 100 Einheiten/ml, 10ml 5 Durchstechfl. N3"
       },
       "form": {
         "coding": [ {
-          "system": "http://standardterms.edqm.eu",
-          "code": "30069000",
-          "display": "Vial"
-        }, {
           "system": "https://fhir.kbv.de/CodeSystem/KBV_CS_SFHIR_KBV_DARREICHUNGSFORM",
           "code": "DFL",
           "display": "Durchstechflaschen"
         } ],
-        "text": "DFL"
+        "text": "Durchstechflaschen"
       },
       "ingredient": [ {
         "itemCodeableConcept": {

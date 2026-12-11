@@ -81,7 +81,6 @@
           "display": "CPS Pulver 15 Doppelbtl. zu 2x15g (450g) N2"
         }, {
           "system": "http://fhir.de/CodeSystem/bfarm/atc",
-          "version": "2026",
           "code": "V03AE01"
         } ],
         "text": "CPS Pulver 15 Doppelbtl. zu 2x15g (450g) N2"
@@ -92,7 +91,7 @@
           "code": "PUL",
           "display": "Pulver"
         } ],
-        "text": "PUL"
+        "text": "Pulver"
       },
       "ingredient": [ {
         "itemCodeableConcept": {

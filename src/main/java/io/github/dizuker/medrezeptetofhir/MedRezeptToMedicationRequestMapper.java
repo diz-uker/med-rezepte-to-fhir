@@ -1,12 +1,14 @@
 package io.github.dizuker.medrezeptetofhir;
 
 import de.medizininformatikinitiative.kerndatensatz.medikation.Medikation;
+import hl7.terminology.r4.Terminology.CodeSystems.IdentifierType;
 import io.github.dizuker.medrezeptetofhir.models.MedRezept;
 import io.github.dizuker.tofhir.IdUtils;
+import io.github.dizuker.tofhir.ReferenceUtils;
 import java.time.ZoneId;
-import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.CodeableConcept;
+import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.MedicationRequest;
@@ -14,9 +16,11 @@ import org.hl7.fhir.r4.model.MedicationRequest.MedicationRequestIntent;
 import org.hl7.fhir.r4.model.MedicationRequest.MedicationRequestStatus;
 import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.ResourceType;
+import org.hl7.fhir.r4.model.codesystems.MedicationrequestCategory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 @Service
 public class MedRezeptToMedicationRequestMapper {
@@ -45,26 +49,19 @@ public class MedRezeptToMedicationRequestMapper {
     request.setStatus(MedicationRequestStatus.UNKNOWN);
     request.setIntent(MedicationRequestIntent.ORDER);
     request.setReported(new BooleanType(false));
-    request
-        .addCategory()
-        .addCoding()
-        .setSystem(fhirProperties.systems().medicationrequestCategory())
-        .setCode("outpatient")
-        .setDisplay("Outpatient");
+    var outpatient = MedicationrequestCategory.OUTPATIENT;
+    request.addCategory(
+        new CodeableConcept(
+            new Coding(outpatient.getSystem(), outpatient.toCode(), outpatient.getDisplay())));
 
-    var patientIdType = new CodeableConcept();
-    patientIdType
-        .addCoding()
-        .setSystem(fhirProperties.systems().identifierType())
-        .setCode("MR")
-        .setDisplay("Medical record number");
     var patientIdentifier =
         new Identifier()
             .setSystem(identifiers.patientId())
             .setValue(rezept.patientId())
-            .setType(patientIdType);
-    var patientId = IdUtils.fromIdentifier(patientIdentifier, ResourceType.Patient);
-    var patientReference = new Reference(patientId).setIdentifier(patientIdentifier);
+            .setType(new CodeableConcept(IdentifierType.MR.coding()));
+    var patientReference =
+        ReferenceUtils.createReferenceTo(patientIdentifier, ResourceType.Patient)
+            .setIdentifier(patientIdentifier);
     request.setSubject(patientReference);
 
     var rezeptDatum = rezept.rezeptDatum();
@@ -76,26 +73,21 @@ public class MedRezeptToMedicationRequestMapper {
       LOG.warn("Rezept Datum is unset");
     }
 
-    if (StringUtils.isNotBlank(rezept.signatur())) {
+    if (StringUtils.hasText(rezept.signatur())) {
       request.addDosageInstruction().setText(rezept.signatur());
     }
 
-    if (StringUtils.isBlank(rezept.fallId())) {
+    if (!StringUtils.hasText(rezept.fallId())) {
       LOG.warn("Fall ID is unset, not setting encounter reference.");
     } else {
-      var encounterIdType = new CodeableConcept();
-      encounterIdType
-          .addCoding()
-          .setSystem(fhirProperties.systems().identifierType())
-          .setCode("VN")
-          .setDisplay("Visit number");
       var encounterIdentifier =
           new Identifier()
               .setSystem(identifiers.encounterId())
               .setValue(rezept.fallId())
-              .setType(encounterIdType);
-      var encounterId = IdUtils.fromIdentifier(encounterIdentifier, ResourceType.Encounter);
-      var encounterReference = new Reference(encounterId).setIdentifier(encounterIdentifier);
+              .setType(new CodeableConcept(IdentifierType.VN.coding()));
+      var encounterReference =
+          ReferenceUtils.createReferenceTo(encounterIdentifier, ResourceType.Encounter)
+              .setIdentifier(encounterIdentifier);
       request.setEncounter(encounterReference);
     }
 

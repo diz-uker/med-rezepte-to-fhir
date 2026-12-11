@@ -9,12 +9,7 @@ fhir:
       rezept-medication-text-id: "${fhir.systems.identifiers.base-url}/rezept-medication-text-id"
       device-id: "${fhir.systems.identifiers.base-url}/device-id"
       source-system: "https://diz-uker.github.io/source-system"
-    medicationrequest-category: "http://terminology.hl7.org/CodeSystem/medicationrequest-category"
-    identifier-type: "http://terminology.hl7.org/CodeSystem/v2-0203"
     full-url-base: "https://diz-uker.github.io/med-rezepte-to-fhir/fhir"
-  codings:
-    ask:
-      system: "http://fhir.de/CodeSystem/ask"
   source-system-value-template: "urn:source:diz-uker:db:schema:table:rezept_id=%s;rezept_pos=%s"
   meta:
     source: ""
@@ -82,6 +77,10 @@ spring:
                 spring.json.trusted.packages: io.github.dizuker.medrezeptetofhir.models
           sink-out-0:
             producer:
+              # wait for the broker to acknowledge the data record before the input offset is
+              # committed, otherwise a failed send (e.g. a record above max.request.size) is lost
+              # instead of failing the input record and sending it to the DLQ.
+              sync: true
               configuration:
                 key.serializer: org.apache.kafka.common.serialization.StringSerializer
                 value.serializer: org.miracum.kafka.serializers.KafkaFhirSerializer

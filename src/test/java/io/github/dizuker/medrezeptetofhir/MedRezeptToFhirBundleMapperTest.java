@@ -22,8 +22,9 @@ class MedRezeptToFhirBundleMapperTest {
   // Options#withScrubber replaces any previously set scrubber, so all of them are combined here
   private static final Scrubber SCRUBBER =
       Scrubbers.scrubAll(
-          // removes the version from versioned profile URLs
-          new RegExScrubber("\\|[0-9]+\\.[0-9]+\\.[0-9]+-[^\"]+(?=\")", ""),
+          // removes the version from versioned profile URLs, both pre-releases like
+          // "|2027.0.0-ballot" and releases like "|2026.0.1"
+          new RegExScrubber("\\|[0-9]+\\.[0-9]+\\.[0-9]+[^\"]*(?=\")", ""),
           new RegExScrubber(
               "\"occurredDateTime\": \"(.*)\"", "\"occurredDateTime\": \"2000-01-01T11:11:11Z\""),
           new RegExScrubber("\"recorded\": \"(.*)\"", "\"recorded\": \"2000-01-01T11:11:11Z\""));

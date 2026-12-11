@@ -84,17 +84,7 @@
           "display": "Tezspire® 210 mg Injektionslösung 3 Fertigpen"
         } ],
         "text": "Tezspire® 210 mg Injektionslösung 3 Fertigpen"
-      },
-      "ingredient": [ {
-        "itemCodeableConcept": {
-          "coding": [ {
-            "extension": [ {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "asked-unknown"
-            } ]
-          } ]
-        }
-      } ]
+      }
     },
     "request": {
       "method": "PUT",

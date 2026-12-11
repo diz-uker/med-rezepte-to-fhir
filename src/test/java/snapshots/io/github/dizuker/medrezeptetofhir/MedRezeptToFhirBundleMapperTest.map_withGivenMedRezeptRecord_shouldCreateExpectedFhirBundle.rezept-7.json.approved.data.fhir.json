@@ -84,7 +84,6 @@
           "display": "Daivonex® 50µg/g 30g Creme N1"
         }, {
           "system": "http://fhir.de/CodeSystem/bfarm/atc",
-          "version": "2026",
           "code": "D05AX02"
         } ],
         "text": "Daivonex® 50µg/g 30g Creme N1"
@@ -99,7 +98,7 @@
           "code": "CRE",
           "display": "Creme"
         } ],
-        "text": "CRE"
+        "text": "Creme"
       },
       "ingredient": [ {
         "itemCodeableConcept": {

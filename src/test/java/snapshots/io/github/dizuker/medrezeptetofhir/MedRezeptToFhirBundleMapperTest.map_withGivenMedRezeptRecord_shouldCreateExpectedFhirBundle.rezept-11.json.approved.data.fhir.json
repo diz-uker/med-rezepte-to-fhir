@@ -84,7 +84,6 @@
           "display": "Penicillin V-ratiopharm® 1 Mega 20 Filmtbl. N2"
         }, {
           "system": "http://fhir.de/CodeSystem/bfarm/atc",
-          "version": "2026",
           "code": "J01CE02"
         } ],
         "text": "Penicillin V-ratiopharm® 1 Mega 20 Filmtbl. N2"
@@ -99,7 +98,7 @@
           "code": "FTA",
           "display": "Filmtabletten"
         } ],
-        "text": "FTA"
+        "text": "Filmtabletten"
       },
       "ingredient": [ {
         "itemCodeableConcept": {
