@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.31](https://github.com/diz-uker/med-rezepte-to-fhir/compare/v0.1.30...v0.1.31) (2026-12-16)
+
+
+### Features
+
+* bumped to stable medication 2027 ([#57](https://github.com/diz-uker/med-rezepte-to-fhir/issues/57)) ([8175c9a](https://github.com/diz-uker/med-rezepte-to-fhir/commit/8175c9a1794a170bf42fefce8c08cf15cca03e88))
+
 ## [0.1.30](https://github.com/diz-uker/med-rezepte-to-fhir/compare/v0.1.29...v0.1.30) (2026-12-16)
 
 
