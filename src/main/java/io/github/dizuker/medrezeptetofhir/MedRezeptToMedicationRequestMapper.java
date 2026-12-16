@@ -17,6 +17,7 @@ import org.hl7.fhir.r4.model.MedicationRequest;
 import org.hl7.fhir.r4.model.MedicationRequest.MedicationRequestIntent;
 import org.hl7.fhir.r4.model.MedicationRequest.MedicationRequestStatus;
 import org.hl7.fhir.r4.model.Quantity;
+import org.hl7.fhir.r4.model.Range;
 import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.ResourceType;
 import org.slf4j.Logger;
@@ -105,13 +106,15 @@ public class MedRezeptToMedicationRequestMapper {
     // only the times of day: no frequency or period, since the text may limit the days
     timesOfDay.forEach(dosage.getTiming().getRepeat()::addWhen);
 
-    // the profile requires a dose with a unit whenever there is a timing, but it is only in the
-    // text
+    // the profile requires a dose with a unit whenever there is a timing, but it's only in the
+    // text.
+    // It is a range, since the unit of a doseQuantity has a required binding, which the Firely
+    // validator doesn't allow to be absent.
     var dose = new Quantity();
     dose.getValueElement().addExtension(DataAbsentReason.asText());
     dose.getSystemElement().addExtension(DataAbsentReason.asText());
     dose.getCodeElement().addExtension(DataAbsentReason.asText());
-    dosage.addDoseAndRate().setDose(dose);
+    dosage.addDoseAndRate().setDose(new Range().setLow(dose));
     return dosage;
   }
 

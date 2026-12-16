@@ -42,24 +42,26 @@
           }
         },
         "doseAndRate": [ {
-          "doseQuantity": {
-            "_value": {
-              "extension": [ {
-                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                "valueCode": "as-text"
-              } ]
-            },
-            "_system": {
-              "extension": [ {
-                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                "valueCode": "as-text"
-              } ]
-            },
-            "_code": {
-              "extension": [ {
-                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                "valueCode": "as-text"
-              } ]
+          "doseRange": {
+            "low": {
+              "_value": {
+                "extension": [ {
+                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                  "valueCode": "as-text"
+                } ]
+              },
+              "_system": {
+                "extension": [ {
+                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                  "valueCode": "as-text"
+                } ]
+              },
+              "_code": {
+                "extension": [ {
+                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                  "valueCode": "as-text"
+                } ]
+              }
             }
           }
         } ]
