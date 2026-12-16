@@ -37,8 +37,13 @@ spring:
     producer:
       properties:
         max.request.size: ${KAFKA_MAX_REQUEST_SIZE:1048576}
-        batch.size: ${KAFKA_PRODUCER_BATCH_SIZE:16384} # 16 KiB, default: 16384
-        linger.ms: ${KAFKA_PRODUCER_LINGER_MS:5} # default: 5 ms
+        # large, lingering batches, since records are compressed per batch and the bundles have a lot
+        # in common. The output bindings send asynchronously, so lingering doesn't block the consumer.
+        batch.size: ${KAFKA_PRODUCER_BATCH_SIZE:262144} # 256 KiB, default: 16384
+        linger.ms: ${KAFKA_PRODUCER_LINGER_MS:100} # default: 5 ms
+        # keep retrying for 30 min during a broker outage. An asynchronous send that fails after that
+        # is only logged: its input record is neither retried nor sent to the DLQ.
+        delivery.timeout.ms: ${KAFKA_PRODUCER_DELIVERY_TIMEOUT_MS:1800000} # default: 120000 (2 min)
       compression-type: ${KAFKA_PRODUCER_COMPRESSION_TYPE:zstd}
   cloud:
     function:
@@ -81,18 +86,11 @@ spring:
                 spring.json.trusted.packages: io.github.dizuker.medrezeptetofhir.models
           sink-out-0:
             producer:
-              # wait for the broker to acknowledge the data record before the input offset is
-              # committed, otherwise a failed send (e.g. a record above max.request.size) is lost
-              # instead of failing the input record and sending it to the DLQ.
-              sync: true
               configuration:
                 key.serializer: org.apache.kafka.common.serialization.StringSerializer
                 value.serializer: org.miracum.kafka.serializers.KafkaFhirSerializer
           provenance-out-0:
             producer:
-              # wait for the broker to acknowledge the provenance record, otherwise StreamBridge#send
-              # returns true as soon as the record is handed to the producer, and failures are lost.
-              sync: true
               configuration:
                 key.serializer: org.apache.kafka.common.serialization.StringSerializer
                 value.serializer: org.miracum.kafka.serializers.KafkaFhirSerializer
