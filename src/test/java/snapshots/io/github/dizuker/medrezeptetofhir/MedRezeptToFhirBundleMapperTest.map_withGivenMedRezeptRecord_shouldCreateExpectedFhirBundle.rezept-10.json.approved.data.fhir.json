@@ -37,36 +37,7 @@
       },
       "authoredOn": "2026-09-27",
       "dosageInstruction": [ {
-        "text": "1-0-0-0, bis 03.10.2026 um 07:59 Uhr",
-        "timing": {
-          "repeat": {
-            "when": [ "MORN" ]
-          }
-        },
-        "doseAndRate": [ {
-          "doseRange": {
-            "low": {
-              "_value": {
-                "extension": [ {
-                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                  "valueCode": "as-text"
-                } ]
-              },
-              "_system": {
-                "extension": [ {
-                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                  "valueCode": "as-text"
-                } ]
-              },
-              "_code": {
-                "extension": [ {
-                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                  "valueCode": "as-text"
-                } ]
-              }
-            }
-          }
-        } ]
+        "text": "1-0-0-0, bis 03.10.2026 um 07:59 Uhr"
       } ]
     },
     "request": {

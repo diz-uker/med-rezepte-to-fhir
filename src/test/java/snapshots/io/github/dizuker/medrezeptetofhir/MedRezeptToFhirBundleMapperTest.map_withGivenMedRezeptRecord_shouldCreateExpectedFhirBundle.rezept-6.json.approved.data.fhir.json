@@ -51,36 +51,7 @@
       },
       "authoredOn": "2024-05-02",
       "dosageInstruction": [ {
-        "text": "2-0-2",
-        "timing": {
-          "repeat": {
-            "when": [ "MORN", "EVE" ]
-          }
-        },
-        "doseAndRate": [ {
-          "doseRange": {
-            "low": {
-              "_value": {
-                "extension": [ {
-                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                  "valueCode": "as-text"
-                } ]
-              },
-              "_system": {
-                "extension": [ {
-                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                  "valueCode": "as-text"
-                } ]
-              },
-              "_code": {
-                "extension": [ {
-                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                  "valueCode": "as-text"
-                } ]
-              }
-            }
-          }
-        } ]
+        "text": "2-0-2"
       } ]
     },
     "request": {
