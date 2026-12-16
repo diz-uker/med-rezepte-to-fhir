@@ -35,7 +35,34 @@
         }
       },
       "dosageInstruction": [ {
-        "text": "1-0-0 für 10 Tage"
+        "text": "1-0-0 für 10 Tage",
+        "timing": {
+          "repeat": {
+            "when": [ "MORN" ]
+          }
+        },
+        "doseAndRate": [ {
+          "doseQuantity": {
+            "_value": {
+              "extension": [ {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "as-text"
+              } ]
+            },
+            "_system": {
+              "extension": [ {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "as-text"
+              } ]
+            },
+            "_code": {
+              "extension": [ {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "as-text"
+              } ]
+            }
+          }
+        } ]
       } ]
     },
     "request": {

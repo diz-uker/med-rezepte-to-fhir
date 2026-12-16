@@ -51,7 +51,34 @@
       },
       "authoredOn": "2025-09-25",
       "dosageInstruction": [ {
-        "text": "1-1-1 für 7 Tage"
+        "text": "1-1-1 für 7 Tage",
+        "timing": {
+          "repeat": {
+            "when": [ "MORN", "NOON", "EVE" ]
+          }
+        },
+        "doseAndRate": [ {
+          "doseQuantity": {
+            "_value": {
+              "extension": [ {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "as-text"
+              } ]
+            },
+            "_system": {
+              "extension": [ {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "as-text"
+              } ]
+            },
+            "_code": {
+              "extension": [ {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "as-text"
+              } ]
+            }
+          }
+        } ]
       } ]
     },
     "request": {
@@ -77,6 +104,7 @@
           "display": "Penicillin V-ratiopharm® 1 Mega 20 Filmtbl. N2"
         }, {
           "system": "http://fhir.de/CodeSystem/bfarm/atc",
+          "version": "2026",
           "code": "J01CE02"
         } ],
         "text": "Penicillin V-ratiopharm® 1 Mega 20 Filmtbl. N2"

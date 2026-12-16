@@ -51,7 +51,34 @@
       },
       "authoredOn": "2024-05-02",
       "dosageInstruction": [ {
-        "text": "2-0-2"
+        "text": "2-0-2",
+        "timing": {
+          "repeat": {
+            "when": [ "MORN", "EVE" ]
+          }
+        },
+        "doseAndRate": [ {
+          "doseQuantity": {
+            "_value": {
+              "extension": [ {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "as-text"
+              } ]
+            },
+            "_system": {
+              "extension": [ {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "as-text"
+              } ]
+            },
+            "_code": {
+              "extension": [ {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "as-text"
+              } ]
+            }
+          }
+        } ]
       } ]
     },
     "request": {
@@ -77,6 +104,7 @@
           "display": "Phenhydan® 100 mg 200 Tbl. N3"
         }, {
           "system": "http://fhir.de/CodeSystem/bfarm/atc",
+          "version": "2026",
           "code": "N03AB02"
         } ],
         "text": "Phenhydan® 100 mg 200 Tbl. N3"

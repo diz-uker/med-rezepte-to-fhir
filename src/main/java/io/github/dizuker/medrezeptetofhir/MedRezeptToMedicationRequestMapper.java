@@ -3,6 +3,7 @@ package io.github.dizuker.medrezeptetofhir;
 import de.medizininformatikinitiative.kerndatensatz.medikation.Medikation;
 import hl7.terminology.r4.Terminology.CodeSystems.IdentifierType;
 import io.github.dizuker.medrezeptetofhir.models.MedRezept;
+import io.github.dizuker.tofhir.FhirExtensions.DataAbsentReason;
 import io.github.dizuker.tofhir.IdUtils;
 import io.github.dizuker.tofhir.ReferenceUtils;
 import java.time.ZoneId;
@@ -10,10 +11,12 @@ import java.util.Locale;
 import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.DateTimeType;
+import org.hl7.fhir.r4.model.Dosage;
 import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.MedicationRequest;
 import org.hl7.fhir.r4.model.MedicationRequest.MedicationRequestIntent;
 import org.hl7.fhir.r4.model.MedicationRequest.MedicationRequestStatus;
+import org.hl7.fhir.r4.model.Quantity;
 import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.ResourceType;
 import org.slf4j.Logger;
@@ -71,7 +74,7 @@ public class MedRezeptToMedicationRequestMapper {
     }
 
     if (StringUtils.hasText(rezept.signatur())) {
-      request.addDosageInstruction().setText(rezept.signatur());
+      request.addDosageInstruction(mapDosage(rezept.signatur()));
     }
 
     if (!StringUtils.hasText(rezept.fallId())) {
@@ -90,6 +93,26 @@ public class MedRezeptToMedicationRequestMapper {
 
     request.setMedication(medicationReference);
     return request;
+  }
+
+  private static Dosage mapDosage(String signatur) {
+    var dosage = new Dosage().setText(signatur);
+    var timesOfDay = SignaturParser.parseTimesOfDay(signatur);
+    if (timesOfDay.isEmpty()) {
+      return dosage;
+    }
+
+    // only the times of day: no frequency or period, since the text may limit the days
+    timesOfDay.forEach(dosage.getTiming().getRepeat()::addWhen);
+
+    // the profile requires a dose with a unit whenever there is a timing, but it is only in the
+    // text
+    var dose = new Quantity();
+    dose.getValueElement().addExtension(DataAbsentReason.asText());
+    dose.getSystemElement().addExtension(DataAbsentReason.asText());
+    dose.getCodeElement().addExtension(DataAbsentReason.asText());
+    dosage.addDoseAndRate().setDose(dose);
+    return dosage;
   }
 
   /**

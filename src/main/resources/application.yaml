@@ -11,6 +11,10 @@ fhir:
       source-system: "https://diz-uker.github.io/source-system"
     full-url-base: "https://diz-uker.github.io/med-rezepte-to-fhir/fhir"
   source-system-value-template: "urn:source:diz-uker:db:schema:table:rezept_id=%s;rezept_pos=%s"
+  codings:
+    atc:
+      # the ATC edition the codes are from, required by the MII Medication profile
+      version: "2026"
   meta:
     source: ""
 
