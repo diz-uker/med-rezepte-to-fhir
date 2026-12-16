@@ -16,7 +16,7 @@ jobs:
   validate-fhir-resource:
     name: validate fhir resources
     runs-on: ubuntu-26.04
-    container: ghcr.io/miracum/ig-build-tools:v2.2.49@sha256:2dd3c195d9c49cf93a379cfe41b25720a87589b7f76ede332d7aee7232bc7e98
+    container: ghcr.io/miracum/ig-build-tools:v2.6.1@sha256:77825ffad88656e5c07df8e6b62866f0473cacfed61a25f953d431c5ec47de72
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # v2.19.4
@@ -49,10 +49,12 @@ jobs:
         run: |
           fhir cache location --path
           fhir cache list
-          fhir restore
+          # fhir restore also fails if transitive dependencies need different versions of a package, even
+          # though it installs them all, so only fail if a package is actually missing.
+          rm -f fhirpkg.lock.json
+          fhir restore || jq -e '.missing == {}' fhirpkg.lock.json
 
       - name: Validate bundles
-        continue-on-error: true
         run: |
           fhir cache location --path
           fhir cache list
@@ -61,7 +63,6 @@ jobs:
             xargs -0 -I {} sh -c 'echo "\n\n\nValidating: {}" && fhir validate --verbose --fail "{}"'
 
       - name: Validate bundles (Java validator)
-        continue-on-error: true
         run: |
           # derives the -version/-ig args for the Java validator (validator_cli.jar) directly
           # from package.json, so it stays in sync with whatever packages are declared there.
@@ -77,6 +78,7 @@ jobs:
             $VALIDATOR_ARGS -html-output=java-validator-bundles-report.html
 
       - name: Upload Java validator bundle report
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: java-validator-bundles-report
