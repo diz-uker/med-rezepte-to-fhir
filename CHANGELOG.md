@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.30](https://github.com/diz-uker/med-rezepte-to-fhir/compare/v0.1.29...v0.1.30) (2026-12-16)
+
+
+### Bug Fixes
+
+* revert sync producer for throughput ([#55](https://github.com/diz-uker/med-rezepte-to-fhir/issues/55)) ([4e36b41](https://github.com/diz-uker/med-rezepte-to-fhir/commit/4e36b4126d14af93296ae949176896e8344ec1b7))
+
 ## [0.1.29](https://github.com/diz-uker/med-rezepte-to-fhir/compare/v0.1.28...v0.1.29) (2026-12-11)
 
 
