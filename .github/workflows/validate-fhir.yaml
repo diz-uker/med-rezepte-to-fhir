@@ -49,12 +49,12 @@ jobs:
         run: |
           fhir cache location --path
           fhir cache list
-          fhir restore
+          # fhir restore also fails if transitive dependencies need different versions of a package, even
+          # though it installs them all, so only fail if a package is actually missing.
+          rm -f fhirpkg.lock.json
+          fhir restore || jq -e '.missing == {}' fhirpkg.lock.json
 
       - name: Validate bundles
-        # the Firely validator reports a ref-1 error for the Provenance.entity.what, since it only has
-        # an identifier, which is valid.
-        continue-on-error: true
         run: |
           fhir cache location --path
           fhir cache list
